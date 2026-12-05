@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Цветовые токены тёмной и светлой ретро-темы */
     :root {
       --bg-outer: #080d0a;
       --bg-crt: #0b130e;
@@ -42,9 +41,7 @@
       --parchment-text: #231910;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -57,12 +54,8 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .mono {
-      font-family: "JetBrains Mono", monospace;
-      font-variant-numeric: tabular-nums;
-    }
+    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
 
-    /* Эффект CRT-сканлайнов поверх экрана */
     .crt-scanlines {
       position: fixed;
       inset: 0;
@@ -77,598 +70,187 @@
       z-index: 4;
     }
 
-    .app-shell {
-      position: relative;
-      z-index: 10;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+    .app-shell { position: relative; z-index: 10; max-width: 1240px; margin: 0 auto; padding: 16px; }
 
-    /* Шапка портала */
     .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      background: var(--bg-crt);
-      border: 2px solid var(--panel-border);
-      border-radius: 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px; background: var(--bg-crt); border: 2px solid var(--panel-border);
+      border-radius: 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
     }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--neon-green);
-      box-shadow: 0 0 10px var(--neon-green);
-    }
-
-    .brand-title {
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 0.3px;
-      color: var(--neon-green);
-    }
-
+    .brand-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+    .brand-title { font-size: 22px; font-weight: 900; letter-spacing: 0.3px; color: var(--neon-green); }
     .brand-badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(77, 255, 121, 0.12);
-      border: 1px solid var(--neon-dim);
-      color: var(--neon-green);
-      font-weight: 700;
+      font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(77, 255, 121, 0.12);
+      border: 1px solid var(--neon-dim); color: var(--neon-green); font-weight: 700;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .wallet-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 13px;
-      border-radius: 10px;
-      background: var(--panel-wood-dark);
-      border: 1px solid var(--panel-border);
-      font-size: 13px;
-      font-weight: 800;
+      display: inline-flex; align-items: center; gap: 10px; padding: 8px 13px; border-radius: 10px;
+      background: var(--panel-wood-dark); border: 1px solid var(--panel-border); font-size: 13px; font-weight: 800;
     }
-
-    .wallet-sep {
-      opacity: 0.35;
-    }
+    .wallet-sep { opacity: 0.35; }
 
     .user-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 11px;
-      border-radius: 10px;
-      background: rgba(145, 70, 255, 0.16);
-      border: 1px solid rgba(145, 70, 255, 0.55);
-      font-size: 13px;
-      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 10px;
+      background: rgba(145, 70, 255, 0.16); border: 1px solid rgba(145, 70, 255, 0.55); font-size: 13px; font-weight: 700;
     }
+    .user-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1px solid var(--neon-green); }
 
-    .user-avatar {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--neon-green);
-    }
-
-    /* Кнопки */
     .btn {
-      appearance: none;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      text-decoration: none;
+      appearance: none; border: 1px solid transparent; border-radius: 10px; padding: 9px 14px; font-size: 13px;
+      font-weight: 700; color: #ffffff; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 7px; text-decoration: none;
       transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
     }
-
-    .btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(0);
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-twitch {
-      background: var(--twitch-purple);
-    }
-
-    .btn-twitch:hover:not(:disabled) {
-      background: var(--twitch-purple-hover);
-    }
-
-    .btn-admin {
-      background: #b45309;
-      border-color: var(--amber);
-    }
-
-    .btn-admin:hover:not(:disabled) {
-      background: #92400e;
-    }
-
-    .btn-gold {
-      background: #d97706;
-      color: #ffffff;
-    }
-
-    .btn-gold:hover:not(:disabled) {
-      background: #b45309;
-    }
-
-    .btn-green {
-      background: #15803d;
-      color: #ffffff;
-    }
-
-    .btn-green:hover:not(:disabled) {
-      background: #166534;
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-main);
-      border-color: rgba(255, 255, 255, 0.18);
-    }
-
-    .btn-danger {
-      background: rgba(220, 38, 38, 0.22);
-      color: #fecaca;
-      border-color: rgba(248, 113, 113, 0.5);
-    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-twitch { background: var(--twitch-purple); }
+    .btn-twitch:hover:not(:disabled) { background: var(--twitch-purple-hover); }
+    .btn-admin { background: #b45309; border-color: var(--amber); }
+    .btn-admin:hover:not(:disabled) { background: #92400e; }
+    .btn-gold { background: #d97706; color: #ffffff; }
+    .btn-gold:hover:not(:disabled) { background: #b45309; }
+    .btn-green { background: #15803d; color: #ffffff; }
+    .btn-green:hover:not(:disabled) { background: #166534; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--text-main); border-color: rgba(255, 255, 255, 0.18); }
+    .btn-danger { background: rgba(220, 38, 38, 0.22); color: #fecaca; border-color: rgba(248, 113, 113, 0.5); }
 
     .theme-switch {
-      display: inline-flex;
-      background: var(--panel-wood-dark);
-      border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 3px;
+      display: inline-flex; background: var(--panel-wood-dark); border: 1px solid var(--panel-border);
+      border-radius: 10px; padding: 3px; gap: 3px;
     }
-
     .theme-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 6px 10px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--text-muted); padding: 6px 10px;
+      border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
+    .theme-btn.active { background: var(--neon-green); color: #07120a; }
 
-    .theme-btn.active {
-      background: var(--neon-green);
-      color: #07120a;
-    }
-
-    /* Навигация */
-    .nav-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .tabs-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .tabs-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .tab-btn {
-      border: 1px solid var(--panel-border);
-      background: var(--panel-wood-dark);
-      color: var(--text-main);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      border: 1px solid var(--panel-border); background: var(--panel-wood-dark); color: var(--text-main);
+      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
+    .tab-btn.active { background: var(--neon-green); color: #07120a; border-color: var(--neon-green); }
 
-    .tab-btn.active {
-      background: var(--neon-green);
-      color: #07120a;
-      border-color: var(--neon-green);
-    }
-
-    /* Деревянные панели с заклёпками и CRT-экраны */
     .wood-frame {
-      margin-top: 16px;
-      background: linear-gradient(180deg, var(--panel-wood), var(--panel-wood-dark));
-      border: 2px solid var(--panel-border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 224, 175, 0.2), 0 10px 28px rgba(0, 0, 0, 0.45);
-      position: relative;
+      margin-top: 16px; background: linear-gradient(180deg, var(--panel-wood), var(--panel-wood-dark));
+      border: 2px solid var(--panel-border); border-radius: 14px; padding: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 175, 0.2), 0 10px 28px rgba(0, 0, 0, 0.45); position: relative;
     }
 
     .rivet {
-      position: absolute;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #e5be7b, #5e3e14);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      position: absolute; width: 7px; height: 7px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e5be7b, #5e3e14); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
     }
-
     .rivet.tl { top: 6px; left: 6px; }
     .rivet.tr { top: 6px; right: 6px; }
     .rivet.bl { bottom: 6px; left: 6px; }
     .rivet.br { bottom: 6px; right: 6px; }
 
-    .crt-panel {
-      background: var(--bg-crt);
-      border: 2px solid var(--brass);
-      border-radius: 10px;
-      padding: 16px;
-    }
+    .crt-panel { background: var(--bg-crt); border: 2px solid var(--brass); border-radius: 10px; padding: 16px; }
 
-    .summary-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
+    .summary-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .summary-title { margin: 0; font-size: 20px; font-weight: 800; }
+    .summary-sub { margin: 5px 0 0; font-size: 13px; color: var(--text-muted); line-height: 1.45; }
 
-    .summary-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-    }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .stat-box { min-width: 112px; padding: 10px 14px; border-radius: 8px; background: #060b08; border: 1px solid var(--neon-dim); text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 900; color: var(--neon-green); }
+    .stat-lbl { margin-top: 2px; font-size: 10px; letter-spacing: 0.7px; color: var(--neon-dim); font-weight: 700; }
 
-    .summary-sub {
-      margin: 5px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .stats-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .stat-box {
-      min-width: 112px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: #060b08;
-      border: 1px solid var(--neon-dim);
-      text-align: center;
-    }
-
-    .stat-val {
-      font-size: 22px;
-      font-weight: 900;
-      color: var(--neon-green);
-    }
-
-    .stat-lbl {
-      margin-top: 2px;
-      font-size: 10px;
-      letter-spacing: 0.7px;
-      color: var(--neon-dim);
-      font-weight: 700;
-    }
-
-    /* Карточки игр */
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 16px; }
 
     .game-card {
       background: linear-gradient(180deg, var(--panel-wood), var(--panel-wood-dark));
-      border: 2px solid var(--panel-border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      position: relative;
+      border: 2px solid var(--panel-border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px; position: relative;
     }
-
-    .game-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .game-name {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .game-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
+    .game-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .game-name { margin: 0; font-size: 18px; font-weight: 800; }
+    .game-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
 
     .game-screen {
-      background: var(--bg-crt);
-      border: 1px solid var(--brass);
-      border-radius: 10px;
-      padding: 12px;
-      display: grid;
-      grid-template-columns: 76px 1fr auto;
-      gap: 12px;
-      align-items: center;
+      background: var(--bg-crt); border: 1px solid var(--brass); border-radius: 10px; padding: 12px;
+      display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; align-items: center;
     }
-
     .game-thumb {
-      width: 76px;
-      height: 76px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid var(--brass);
-      background: #122016;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      color: var(--neon-green);
-      font-size: 18px;
+      width: 76px; height: 76px; border-radius: 8px; object-fit: cover; border: 1px solid var(--brass);
+      background: #122016; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: var(--neon-green); font-size: 18px;
     }
 
     .pill-hardcore {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(245, 158, 11, 0.18);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.55);
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.55);
     }
-
     .pill-softcore {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45);
     }
 
-    .mini-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-      font-size: 11px;
-    }
+    .mini-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 11px; }
+    .chip { padding: 4px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); }
 
-    .chip {
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .score-box {
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: #060b08;
-      border: 1px solid var(--neon-green);
-      text-align: center;
-      min-width: 84px;
-    }
-
-    .score-num {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--neon-green);
-    }
-
-    .score-sub {
-      font-size: 10px;
-      color: var(--neon-dim);
-      font-weight: 700;
-    }
+    .score-box { padding: 8px 12px; border-radius: 8px; background: #060b08; border: 1px solid var(--neon-green); text-align: center; min-width: 84px; }
+    .score-num { font-size: 20px; font-weight: 900; color: var(--neon-green); }
+    .score-sub { font-size: 10px; color: var(--neon-dim); font-weight: 700; }
 
     .ach-columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      background: var(--bg-crt);
-      border: 1px solid rgba(200, 157, 84, 0.45);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--bg-crt);
+      border: 1px solid rgba(200, 157, 84, 0.45); border-radius: 10px; padding: 10px 12px; font-size: 12px;
     }
-
-    .ach-list {
-      margin: 6px 0 0;
-      padding-left: 16px;
-      color: var(--text-muted);
-    }
-
-    .ach-list li {
-      margin-bottom: 3px;
-    }
+    .ach-list { margin: 6px 0 0; padding-left: 16px; color: var(--text-muted); }
+    .ach-list li { margin-bottom: 3px; }
 
     .review-box {
-      background: var(--parchment);
-      color: var(--parchment-text);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.5;
-      border: 1px solid rgba(0, 0, 0, 0.25);
+      background: var(--parchment); color: var(--parchment-text); border-radius: 10px; padding: 12px 14px;
+      font-size: 13px; line-height: 1.5; border: 1px solid rgba(0, 0, 0, 0.25);
     }
 
     .criteria-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-      background: #060b08;
-      border: 1px solid var(--neon-dim);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 12px;
-      color: var(--neon-green);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; background: #060b08;
+      border: 1px solid var(--neon-dim); border-radius: 8px; padding: 10px; font-size: 12px; color: var(--neon-green);
     }
 
-    /* Формы */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-muted); }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--panel-border);
+      background: #08100c; color: var(--text-main); font-size: 13px; font-family: inherit;
     }
+    .field textarea { min-height: 86px; resize: vertical; }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .field input,
-    .field textarea,
-    .field select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--panel-border);
-      background: #08100c;
-      color: var(--text-main);
-      font-size: 13px;
-      font-family: inherit;
-    }
-
-    .field textarea {
-      min-height: 86px;
-      resize: vertical;
-    }
-
-    /* Стили фонов профиля / OBS чата */
     .skin-preview {
-      border-radius: 10px;
-      padding: 12px 14px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      border-radius: 10px; padding: 12px 14px; border: 2px solid rgba(255, 255, 255, 0.25);
+      font-size: 13px; font-weight: 700; color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
     }
+    .skin-base { background: linear-gradient(135deg, #0d1d13, #173623); }
+    .skin-greenhills { background: linear-gradient(180deg, #1d63dc 0%, #3b82f6 65%, #16a34a 65%, #15803d 100%); }
+    .skin-tornado { background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 12px, #1d4ed8 12px, #1d4ed8 24px); }
+    .skin-jungle { background: linear-gradient(135deg, #14532d 0%, #3f6212 100%); }
+    .skin-castle { background: linear-gradient(180deg, #27272a 0%, #18181b 100%); }
 
-    .skin-base {
-      background: linear-gradient(135deg, #0d1d13, #173623);
-    }
-
-    .skin-greenhills {
-      background: linear-gradient(180deg, #1d63dc 0%, #3b82f6 65%, #16a34a 65%, #15803d 100%);
-    }
-
-    .skin-tornado {
-      background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 12px, #1d4ed8 12px, #1d4ed8 24px);
-    }
-
-    .skin-jungle {
-      background: linear-gradient(135deg, #14532d 0%, #3f6212 100%);
-    }
-
-    .skin-castle {
-      background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
-    }
-
-    .obs-stage {
-      margin-top: 14px;
-      border-radius: 12px;
-      padding: 14px;
-      background: linear-gradient(135deg, #101827, #0b1c14);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-    }
+    .obs-stage { margin-top: 14px; border-radius: 12px; padding: 14px; background: linear-gradient(135deg, #101827, #0b1c14); border: 1px solid rgba(255, 255, 255, 0.16); }
 
     .toast {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 60;
-      max-width: 380px;
-      background: #09180e;
-      color: var(--neon-green);
-      border: 1px solid var(--neon-green);
-      padding: 11px 15px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
-      display: none;
+      position: fixed; right: 18px; bottom: 18px; z-index: 60; max-width: 380px; background: #09180e;
+      color: var(--neon-green); border: 1px solid var(--neon-green); padding: 11px 15px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55); display: none;
     }
-
-    .toast.show {
-      display: block;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
 
     @media (max-width: 680px) {
-      .game-screen {
-        grid-template-columns: 64px 1fr;
-      }
-
-      .score-box {
-        grid-column: 1 / -1;
-      }
-
-      .ach-columns {
-        grid-template-columns: 1fr;
-      }
+      .game-screen { grid-template-columns: 64px 1fr; }
+      .score-box { grid-column: 1 / -1; }
+      .ach-columns { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -676,7 +258,6 @@
   <div class="crt-scanlines" aria-hidden="true"></div>
 
   <div class="app-shell">
-    <!-- ЕДИНАЯ ШАПКА ПОРТАЛА -->
     <header class="top-bar">
       <div class="brand-group">
         <span class="brand-dot" aria-hidden="true"></span>
@@ -712,7 +293,6 @@
       </div>
     </header>
 
-    <!-- НАВИГАЦИЯ -->
     <nav class="nav-row" aria-label="Разделы портала">
       <div class="tabs-group">
         <button class="tab-btn active" data-tab="completed" type="button">🎮 Пройденные</button>
@@ -722,7 +302,6 @@
         <button class="tab-btn" data-tab="profile" type="button">👤 Мой профиль</button>
       </div>
 
-      <!-- Видна исключительно при входе под аккаунтом Twitch: bestrigyn -->
       <button id="btn-tab-admin" class="btn btn-admin hidden" data-tab="admin" type="button">
         👑 Админка Создателя
       </button>
@@ -796,7 +375,7 @@
       </div>
     </section>
 
-    <!-- РАЗДЕЛ 4: БОКСЫ И НАГРАДЫ + ПРИМЕРОЧНАЯ + OBS ЧАТ -->
+    <!-- РАЗДЕЛ 4: БОКСЫ И НАГРАДЫ + OBS ЧАТ -->
     <section id="section-boxes" class="hidden">
       <div class="wood-frame">
         <span class="rivet tl"></span><span class="rivet tr"></span>
@@ -887,14 +466,10 @@
         <div class="crt-panel">
           <h2 class="summary-title">👑 Админка Создателя (bestrigyn)</h2>
           <p class="summary-sub">
-            Владелец канала: <strong>bestrigyn</strong>. Redirect URL для Twitch Console: <code id="admin-redirect-uri" class="mono" style="color: var(--neon-green);"></code>. Ключи хранятся только в <code>localStorage</code> браузера.
+            Владелец канала: <strong>bestrigyn</strong>. Redirect URL для Twitch Console: <code id="admin-redirect-uri" class="mono" style="color: var(--neon-green);"></code>. Ключ RA хранится только в <code>localStorage</code> браузера.
           </p>
 
           <div class="form-grid">
-            <div class="field">
-              <label for="twitch-client-id">Twitch OAuth Client ID</label>
-              <input id="twitch-client-id" class="mono" type="text" placeholder="Client ID с dev.twitch.tv/console" />
-            </div>
             <div class="field">
               <label for="ra-username">Логин RetroAchievements</label>
               <input id="ra-username" class="mono" type="text" value="bestrigyn" />
@@ -985,14 +560,20 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    (function () {
-      "use strict";
+  <script type="module">
+    import createKindeClient from "https://cdn.jsdelivr.net/npm/@kinde-oss/kinde-auth-pkce-js@4.5.0/+esm";
 
-      const STORAGE_KEY = "bestrigyn_portal_v2";
+    (async function () {
+
+      const STORAGE_KEY = "bestrigyn_portal_v3";
       const CREATOR_LOGIN = "bestrigyn";
-      // Встроенный Client ID по умолчанию, чтобы кнопка входа сразу запускала реальный Twitch OAuth
-      const DEFAULT_TWITCH_CLIENT_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko";
+
+      // Данные приложения из Kinde (раздел Details)
+      const KINDE_DOMAIN = "https://bestrigyn.kinde.com";
+      const KINDE_CLIENT_ID = "9180fed53ebc4882ae92ea7290cf4a44";
+      // ID создателя в Kinde. Сначала оставь пустым: войди через Twitch, открой вкладку
+      // «Мой профиль», скопируй свой ID сюда и сохрани файл. Тогда админка будет только у тебя.
+      const ADMIN_KINDE_ID = "";
 
       const SKINS = [
         { id: "Базовый CRT", css: "skin-base" },
@@ -1024,31 +605,11 @@
         return {
           theme: "dark",
           activeTab: "completed",
-          twitchClientId: DEFAULT_TWITCH_CLIENT_ID,
           raUsername: "bestrigyn",
           raApiKey: "",
           currentUser: null,
-          games: [
-            {
-              id: "g_sly1",
-              title: "Sly Cooper and the Thievius Raccoonus",
-              platform: "PS2 · 2002",
-              date: "30.11.2026",
-              time: "18:58",
-              hardcore: true,
-              cover: "",
-              fun: 8.5,
-              slog: 4.0,
-              wow: 7.5,
-              diff: 6.5,
-              hardAch: ["A Speedy Approach", "One Percent Jaunt", "Hackerman"],
-              easyAch: ["Want One?", "Sly Cooper Is The Best"],
-              review: "Отличный коллектатон в духе ретро-платформеров: приятная механика уклонений, таймеры на уровнях местами заставляют попотеть, но в целом проходится бодро."
-            }
-          ],
-          accounts: {
-            bestrigyn: makeDefaultAccount()
-          }
+          games: [],
+          accounts: {}
         };
       }
 
@@ -1074,9 +635,7 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_err) {
-          // Игнорируем ошибку записи в localStorage
-        }
+        } catch (_err) {}
       }
 
       function showToast(message) {
@@ -1084,9 +643,7 @@
         toast.textContent = message;
         toast.classList.add("show");
         clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => {
-          toast.classList.remove("show");
-        }, 2800);
+        showToast._timer = setTimeout(() => toast.classList.remove("show"), 3500);
       }
 
       function escapeHtml(value) {
@@ -1097,14 +654,17 @@
           .replace(/"/g, "&quot;");
       }
 
+      // Адрес возврата: всегда без index.html, чтобы совпадал с тем, что записано в Twitch Console
       function getRedirectUri() {
-        return window.location.origin + window.location.pathname;
+        let path = window.location.pathname.replace(/index\.html$/i, "");
+        return window.location.origin + path;
       }
 
       function isCreatorUser() {
         return Boolean(
+          ADMIN_KINDE_ID &&
           state.currentUser &&
-          String(state.currentUser.login || "").toLowerCase() === CREATOR_LOGIN
+          String(state.currentUser.id || "") === ADMIN_KINDE_ID
         );
       }
 
@@ -1132,122 +692,44 @@
         showToast("Открыто достижение: " + def.title);
       }
 
-      // Обработка возврата токена с Twitch OAuth Implicit Grant и запрос профиля Helix
-      async function handleTwitchOAuthCallback() {
-        const hash = window.location.hash || "";
-        if (!hash.includes("access_token=")) return;
+      let kinde = null;
 
-        const params = new URLSearchParams(hash.replace(/^#/, ""));
-        const token = params.get("access_token");
-        const returnedState = params.get("state");
-        const expectedState = sessionStorage.getItem("twitch_oauth_state");
-
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-
-        if (!token) return;
-        if (expectedState && returnedState && returnedState !== expectedState) {
-          showToast("Ошибка проверки state при возврате с Twitch");
-          return;
+      function applyKindeUser(user) {
+        if (!user || !user.id) return;
+        const name = [user.given_name, user.family_name].filter(Boolean).join(" ") || user.email || "Зритель";
+        const key = String(user.id).toLowerCase();
+        state.currentUser = {
+          id: user.id,
+          login: key,
+          displayName: name,
+          avatar: user.picture || ""
+        };
+        if (!state.accounts[key]) {
+          state.accounts[key] = makeDefaultAccount();
         }
-
-        const clientId = (state.twitchClientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
-        if (!clientId) {
-          showToast("Укажите Twitch Client ID для проверки профиля");
-          return;
-        }
-
-        try {
-          const resp = await fetch("https://api.twitch.tv/helix/users", {
-            headers: {
-              "Authorization": "Bearer " + token,
-              "Client-Id": clientId
-            }
-          });
-          if (!resp.ok) {
-            throw new Error("HTTP " + resp.status);
-          }
-          const json = await resp.json();
-          const user = json && Array.isArray(json.data) ? json.data[0] : null;
-          if (!user || !user.login) {
-            throw new Error("Пустой ответ Helix /users");
-          }
-
-          const loginLower = String(user.login).toLowerCase();
-          state.currentUser = {
-            id: user.id,
-            login: user.login,
-            displayName: user.display_name || user.login,
-            avatar: user.profile_image_url || ""
-          };
-          if (!state.accounts[loginLower]) {
-            state.accounts[loginLower] = makeDefaultAccount();
-          }
-          unlockAchievement("v_login");
-          saveState();
-          renderAll();
-          showToast("Вход через Twitch выполнен: " + state.currentUser.displayName);
-        } catch (_err) {
-          showToast("Не удалось получить профиль Twitch через Helix API");
-        }
+        unlockAchievement("v_login");
+        saveState();
+        renderAll();
       }
 
-      // Редирект на официальную страницу авторизации Twitch (с поддержкой iframe/ограничений навигации)
-      function startTwitchOAuth(clientId) {
-        const cleanId = String(clientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
-        if (!cleanId) {
-          showToast("Не задан Twitch Client ID");
+      function startTwitchOAuth() {
+        if (!kinde) {
+          showToast("Вход пока недоступен: не загрузился Kinde. Обнови страницу.");
           return;
         }
-        state.twitchClientId = cleanId;
-        saveState();
-
-        const oauthState = Math.random().toString(36).slice(2) + Date.now().toString(36);
-        try {
-          sessionStorage.setItem("twitch_oauth_state", oauthState);
-        } catch (_err) {
-          // Игнорируем ошибку sessionStorage в ограниченном контексте
-        }
-
-        const authUrl = new URL("https://id.twitch.tv/oauth2/authorize");
-        authUrl.searchParams.set("client_id", cleanId);
-        authUrl.searchParams.set("redirect_uri", getRedirectUri());
-        authUrl.searchParams.set("response_type", "token");
-        authUrl.searchParams.set("scope", "user:read:email");
-        authUrl.searchParams.set("state", oauthState);
-
-        const targetUrl = authUrl.toString();
-
-        // Пытаемся открыть верхнее окно (если сайт в iframe предпросмотра), затем обычную навигацию или новое окно
-        try {
-          if (window.top && window.top !== window) {
-            window.top.location.href = targetUrl;
-            return;
-          }
-        } catch (_topErr) {
-          // Если cross-origin iframe блокирует window.top — пробуем новое окно или текущее
-        }
-
-        try {
-          const popup = window.open(targetUrl, "_blank", "noopener,noreferrer");
-          if (!popup) {
-            window.location.href = targetUrl;
-          }
-        } catch (_openErr) {
-          window.location.assign(targetUrl);
-        }
+        kinde.login();
       }
 
       function logoutUser() {
         state.currentUser = null;
-        if (state.activeTab === "admin") {
-          state.activeTab = "completed";
-        }
+        if (state.activeTab === "admin") state.activeTab = "completed";
         saveState();
         renderAll();
-        showToast("Выход из аккаунта Twitch выполнен");
+        if (kinde) {
+          kinde.logout();
+        }
       }
 
-      // Расчёт средней оценки игры по 4 критериям
       function calcGameScore(g) {
         const vals = [Number(g.fun) || 0, Number(g.slog) || 0, Number(g.wow) || 0, Number(g.diff) || 0];
         const avg = vals.reduce((a, b) => a + b, 0) / 4;
@@ -1268,7 +750,7 @@
         const badge = document.getElementById("auth-user-badge");
         const avatarEl = document.getElementById("auth-user-avatar");
         const nameEl = document.getElementById("auth-user-name");
-        const twitchBtnLabel = document.getElementById("btn-twitch-label");
+        const twitchBtn = document.getElementById("btn-twitch-oauth");
         const logoutBtn = document.getElementById("btn-logout");
         const adminTabBtn = document.getElementById("btn-tab-admin");
 
@@ -1277,16 +759,15 @@
           nameEl.textContent = (creator ? "👑 " : "") + (state.currentUser.displayName || state.currentUser.login);
           if (state.currentUser.avatar) {
             avatarEl.src = state.currentUser.avatar;
-            avatarEl.alt = state.currentUser.displayName || state.currentUser.login;
             avatarEl.classList.remove("hidden");
           } else {
             avatarEl.classList.add("hidden");
           }
-          twitchBtnLabel.textContent = "Сменить Twitch";
+          twitchBtn.classList.add("hidden");
           logoutBtn.classList.remove("hidden");
         } else {
           badge.classList.add("hidden");
-          twitchBtnLabel.textContent = "Войти через Twitch";
+          twitchBtn.classList.remove("hidden");
           logoutBtn.classList.add("hidden");
         }
 
@@ -1294,9 +775,7 @@
           adminTabBtn.classList.remove("hidden");
         } else {
           adminTabBtn.classList.add("hidden");
-          if (state.activeTab === "admin") {
-            state.activeTab = "completed";
-          }
+          if (state.activeTab === "admin") state.activeTab = "completed";
         }
       }
 
@@ -1304,13 +783,9 @@
         document.querySelectorAll("[data-tab]").forEach((btn) => {
           btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
         });
-
-        const sections = ["completed", "viewers", "minigames", "boxes", "profile", "admin"];
-        sections.forEach((name) => {
+        ["completed", "viewers", "minigames", "boxes", "profile", "admin"].forEach((name) => {
           const sec = document.getElementById("section-" + name);
-          if (sec) {
-            sec.classList.toggle("hidden", state.activeTab !== name);
-          }
+          if (sec) sec.classList.toggle("hidden", state.activeTab !== name);
         });
       }
 
@@ -1322,9 +797,7 @@
               games.reduce((acc, g) => {
                 return acc + ((Number(g.fun) || 0) + (Number(g.slog) || 0) + (Number(g.wow) || 0) + (Number(g.diff) || 0)) / 4;
               }, 0) / games.length
-            )
-              .toFixed(1)
-              .replace(".", ",")
+            ).toFixed(1).replace(".", ",")
           : "0,0";
 
         document.getElementById("stat-games").textContent = games.length;
@@ -1467,7 +940,9 @@
           roleEl.textContent = "Аккаунт Создателя канала bestrigyn · Доступна «Админка Создателя»";
         } else {
           titleEl.textContent = "🎮 " + displayName;
-          roleEl.textContent = "Аккаунт зрителя Twitch · Обычные права пользователя без админки";
+          roleEl.textContent = ADMIN_KINDE_ID
+            ? "Аккаунт зрителя Twitch · Обычные права пользователя без админки"
+            : "Твой Kinde ID (вставь его в ADMIN_KINDE_ID в коде): " + state.currentUser.id;
         }
 
         document.getElementById("prof-cartridges").textContent = acc.cartridges;
@@ -1498,7 +973,6 @@
 
       function renderAdminInputs() {
         document.getElementById("admin-redirect-uri").textContent = getRedirectUri();
-        document.getElementById("twitch-client-id").value = state.twitchClientId || "";
         document.getElementById("ra-username").value = state.raUsername || "bestrigyn";
         document.getElementById("ra-api-key").value = state.raApiKey || "";
       }
@@ -1512,7 +986,6 @@
         renderAdminInputs();
       }
 
-      // Переключение вкладок и темы
       document.querySelectorAll("[data-tab]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const target = btn.getAttribute("data-tab");
@@ -1538,15 +1011,9 @@
         renderHeaderAndAuth();
       });
 
-      // Прямой редирект на официальную страницу авторизации Twitch OAuth по клику
-      document.getElementById("btn-twitch-oauth").addEventListener("click", () => {
-        const clientId = (state.twitchClientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
-        startTwitchOAuth(clientId);
-      });
-
+      document.getElementById("btn-twitch-oauth").addEventListener("click", startTwitchOAuth);
       document.getElementById("btn-logout").addEventListener("click", logoutUser);
 
-      // Награды, боксы и предпросмотр OBS
       document.getElementById("btn-claim-daily").addEventListener("click", () => {
         if (!state.currentUser) {
           showToast("Сначала войди через Twitch");
@@ -1608,7 +1075,6 @@
         renderObsAndProfile();
       });
 
-      // Мини-игра «Угадай код картриджа»
       document.getElementById("btn-guess").addEventListener("click", () => {
         if (!state.currentUser) {
           showToast("Сначала войди через Twitch");
@@ -1629,14 +1095,6 @@
           out.style.color = "#fbbf24";
           out.textContent = "Неверный код. Подсказка: чётное число больше 102.";
         }
-      });
-
-      // Админка Создателя (доступна только при login === 'bestrigyn')
-      document.getElementById("twitch-client-id").addEventListener("change", (e) => {
-        if (!isCreatorUser()) return;
-        state.twitchClientId = e.target.value.trim();
-        saveState();
-        showToast("Twitch Client ID сохранён локально");
       });
 
       document.getElementById("ra-username").addEventListener("change", (e) => {
@@ -1667,12 +1125,9 @@
 
         try {
           const url =
-            "https://retroachievements.org/API/API_GetGame.php?z=" +
-            encodeURIComponent(user) +
-            "&y=" +
-            encodeURIComponent(key) +
-            "&i=" +
-            encodeURIComponent(gid);
+            "https://retroachievements.org/API/API_GetGame.php?z=" + encodeURIComponent(user) +
+            "&y=" + encodeURIComponent(key) +
+            "&i=" + encodeURIComponent(gid);
           const resp = await fetch(url);
           if (!resp.ok) throw new Error("HTTP " + resp.status);
           const data = await resp.json();
@@ -1686,7 +1141,7 @@
           }
           showToast("Данные игры из RetroAchievements загружены");
         } catch (_err) {
-          showToast("Прямой запрос RA заблокирован CORS — заполни поля формы вручную");
+          showToast("Запрос к RA не прошёл (CORS) — заполни поля вручную");
         }
       });
 
@@ -1724,8 +1179,29 @@
         showToast("Игра опубликована на витрине");
       });
 
+      // Сохранённому входу не верим: пользователя подтверждает только Kinde
+      state.currentUser = null;
+      saveState();
       renderAll();
-      handleTwitchOAuthCallback();
+
+      try {
+        kinde = await createKindeClient({
+          client_id: KINDE_CLIENT_ID,
+          domain: KINDE_DOMAIN,
+          redirect_uri: getRedirectUri(),
+          on_redirect_callback: (user) => {
+            applyKindeUser(user);
+            if (user) {
+              showToast("Вход выполнен: " + (user.given_name || "зритель"));
+            }
+          },
+          on_session_restore_callback: (user) => applyKindeUser(user)
+        });
+        const existing = kinde.getUser && kinde.getUser();
+        if (existing) applyKindeUser(existing);
+      } catch (err) {
+        showToast("Не удалось подключить вход через Kinde");
+      }
     })();
   </script>
 </body>
