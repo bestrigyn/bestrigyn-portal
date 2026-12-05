@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>bestrigyn — RetroAchievements & Stream Hub</title>
+  <title>bestrigyn — RetroAchievements</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
@@ -262,7 +262,7 @@
       <div class="brand-group">
         <span class="brand-dot" aria-hidden="true"></span>
         <span class="brand-title mono">bestrigyn</span>
-        <span class="brand-badge">RetroAchievements & Stream Hub</span>
+        <span class="brand-badge">RetroAchievements</span>
       </div>
 
       <div class="header-actions">
@@ -317,7 +317,7 @@
             <div>
               <h1 class="summary-title">Общие данные о пройденных играх</h1>
               <p class="summary-sub">
-                Канал: <a href="https://www.twitch.tv/bestrigyn" target="_blank" rel="noopener noreferrer" style="color: var(--neon-green); font-weight: 700;">https://www.twitch.tv/bestrigyn</a> · оценки стримера
+                Оценки стримера по играм RetroAchievements
               </p>
             </div>
             <div class="stats-row mono">
@@ -361,7 +361,10 @@
         <span class="rivet bl"></span><span class="rivet br"></span>
         <div class="crt-panel">
           <h2 class="summary-title">Посоветуй игру для стрима</h2>
-          <p class="summary-sub">Укажи Game ID игры на RetroAchievements и напиши, почему стримеру стоит в неё сыграть. Первый совет бесплатный, каждый следующий — 600 📼.</p>
+          <p class="summary-sub">
+            Укажи Game ID игры на RetroAchievements и напиши, почему стримеру стоит в неё сыграть. Первый совет бесплатный, каждый следующий — 600 📼.
+            Кнопка откроет страницу GitHub, где заявка оформляется как Issue — нужен бесплатный аккаунт GitHub и нажать там «Submit new issue».
+          </p>
 
           <div class="form-grid" style="max-width: 640px;">
             <div class="field">
@@ -375,13 +378,27 @@
           </div>
 
           <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <button id="btn-send-suggestion" class="btn btn-green" type="button">Отправить совет</button>
+            <button id="btn-send-suggestion" class="btn btn-green" type="button">Отправить совет на GitHub</button>
             <span id="sg-price-label" class="mono game-meta"></span>
           </div>
           <p id="sg-result" class="summary-sub mono" style="margin-top: 12px; font-weight: 700; white-space: pre-wrap;"></p>
 
           <h3 class="game-name" style="font-size: 16px; margin-top: 20px;">Твои отправленные советы</h3>
           <div id="sg-history" class="mini-chips mono" style="margin-top: 8px;"></div>
+        </div>
+      </div>
+
+      <!-- Видна только создателю: красиво оформленный список заявок из GitHub Issues -->
+      <div id="admin-issues-wrap" class="wood-frame hidden">
+        <span class="rivet tl"></span><span class="rivet tr"></span>
+        <span class="rivet bl"></span><span class="rivet br"></span>
+        <div class="crt-panel">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <h2 class="summary-title">📮 Советы зрителей (GitHub Issues)</h2>
+            <button id="btn-refresh-issues" class="btn btn-ghost" type="button">🔄 Обновить</button>
+          </div>
+          <p class="summary-sub">Эти карточки читаются напрямую из вкладки Issues репозитория на GitHub.</p>
+          <div id="admin-issues-list" class="games-grid" style="margin-top: 12px;"></div>
         </div>
       </div>
     </section>
@@ -524,19 +541,6 @@
 
           <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 18px 0;" />
 
-          <h3 class="game-name" style="font-size: 16px;">📮 Советы зрителей</h3>
-          <p class="summary-sub">
-            Необязательно: укажи почту, и советы зрителей будут сразу приходить туда (через бесплатный сервис formsubmit.co).
-            При первом совете он пришлёт тебе письмо с просьбой подтвердить почту — подтверди его один раз. Без почты совет
-            всё равно сохранится у зрителя, и он сможет скопировать его и прислать тебе в чат сам.
-          </p>
-          <div class="form-grid" style="max-width: 420px;">
-            <div class="field">
-              <label for="notify-email">Почта для советов (необязательно)</label>
-              <input id="notify-email" class="mono" type="email" placeholder="example@mail.com" />
-            </div>
-          </div>
-
           <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 18px 0;" />
 
           <h3 class="game-name" style="font-size: 16px;">Добавить игру и отзыв на витрину</h3>
@@ -664,7 +668,6 @@
           activeTab: "completed",
           raUsername: "bestrigyn",
           raApiKey: "",
-          notifyEmail: "",
           currentUser: null,
           games: [],
           accounts: {}
@@ -1273,6 +1276,71 @@
             return '<span class="chip">Game ID ' + escapeHtml(item.gameId) + " · " + d + " · " + priceTxt + "</span>";
           })
           .join("");
+
+        const issuesWrap = document.getElementById("admin-issues-wrap");
+        if (issuesWrap) {
+          const creator = isCreatorUser();
+          issuesWrap.classList.toggle("hidden", !creator);
+          if (creator && state.activeTab === "suggest" && !issuesLoadedOnce) {
+            issuesLoadedOnce = true;
+            loadGithubIssues();
+          }
+        }
+      }
+
+      // ===== Советы зрителей: читаем Issues репозитория напрямую с GitHub (без токена) =====
+      let issuesLoadedOnce = false;
+
+      async function loadGithubIssues() {
+        if (!isCreatorUser()) return;
+        const listEl = document.getElementById("admin-issues-list");
+        if (!listEl) return;
+        listEl.innerHTML = '<div class="crt-panel"><p class="summary-sub">Загружаю заявки с GitHub…</p></div>';
+
+        try {
+          const url =
+            "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO +
+            "/issues?state=all&sort=created&direction=desc&per_page=30";
+          const resp = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          const issues = Array.isArray(data) ? data.filter((it) => !it.pull_request) : [];
+
+          if (!issues.length) {
+            listEl.innerHTML = '<div class="crt-panel"><p class="summary-sub">Заявок пока нет.</p></div>';
+            return;
+          }
+
+          listEl.innerHTML = issues
+            .map((issue) => {
+              const author = issue.user && issue.user.login ? issue.user.login : "аноним";
+              const avatar = issue.user && issue.user.avatar_url ? issue.user.avatar_url : "";
+              const date = new Date(issue.created_at).toLocaleString("ru-RU");
+              const bodyText = escapeHtml(issue.body || "").slice(0, 2000);
+              const stateBadge = issue.state === "closed"
+                ? '<span class="pill-softcore">Закрыто</span>'
+                : '<span class="pill-hardcore">Открыто</span>';
+              return (
+                '<article class="game-card">' +
+                '<div class="game-top">' +
+                '<div>' +
+                '<h3 class="game-name">' + escapeHtml(issue.title) + "</h3>" +
+                '<div class="game-meta">' +
+                (avatar ? '<img src="' + escapeHtml(avatar) + '" alt="" style="width:16px;height:16px;border-radius:50%;vertical-align:middle;margin-right:4px;" />' : "") +
+                escapeHtml(author) + " · " + date +
+                "</div>" +
+                "</div>" +
+                stateBadge +
+                "</div>" +
+                '<div class="review-box" style="white-space: pre-wrap;">' + bodyText + "</div>" +
+                '<a href="' + issue.html_url + '" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="align-self: flex-start;">Открыть на GitHub</a>' +
+                "</article>"
+              );
+            })
+            .join("");
+        } catch (_err) {
+          listEl.innerHTML = '<div class="crt-panel"><p class="summary-sub">Не удалось загрузить заявки (возможно, превышен лимит запросов к GitHub без входа — попробуй обновить через минуту).</p></div>';
+        }
       }
 
       function renderAdminInputs() {
@@ -1280,7 +1348,6 @@
         document.getElementById("ra-username").value = state.raUsername || "bestrigyn";
         document.getElementById("ra-api-key").value = state.raApiKey || "";
         document.getElementById("gh-token").value = state.ghToken || "";
-        document.getElementById("notify-email").value = state.notifyEmail || "";
         renderBackupStatus();
       }
 
@@ -1304,8 +1371,17 @@
           state.activeTab = target;
           saveState();
           renderTabs();
+          if (target === "suggest" && isCreatorUser() && !issuesLoadedOnce) {
+            issuesLoadedOnce = true;
+            loadGithubIssues();
+          }
         });
       });
+
+      const btnRefreshIssues = document.getElementById("btn-refresh-issues");
+      if (btnRefreshIssues) {
+        btnRefreshIssues.addEventListener("click", loadGithubIssues);
+      }
 
       document.getElementById("theme-light").addEventListener("click", () => {
         state.theme = "light";
@@ -1383,7 +1459,7 @@
         renderObsAndProfile();
       });
 
-      document.getElementById("btn-send-suggestion").addEventListener("click", async () => {
+      document.getElementById("btn-send-suggestion").addEventListener("click", () => {
         if (!state.currentUser) {
           showToast("Сначала войди через Twitch");
           return;
@@ -1392,7 +1468,6 @@
         const gameId = document.getElementById("sg-gameid").value.trim();
         const reason = document.getElementById("sg-reason").value.trim();
         const out = document.getElementById("sg-result");
-        const btn = document.getElementById("btn-send-suggestion");
 
         if (!gameId) {
           showToast("Укажи Game ID на RetroAchievements");
@@ -1409,13 +1484,18 @@
           return;
         }
 
-        btn.disabled = true;
         const displayName = state.currentUser.displayName || state.currentUser.login;
-        const messageText =
-          "Совет от " + displayName + " для bestrigyn\n" +
-          "RetroAchievements Game ID: " + gameId + "\n" +
-          "Почему стоит сыграть: " + reason + "\n" +
-          "Ссылка: https://retroachievements.org/game/" + encodeURIComponent(gameId);
+        const issueTitle = "Совет по игре: Game ID " + gameId + " (от " + displayName + ")";
+        const issueBody =
+          "**Зритель:** " + displayName + "\n" +
+          "**RetroAchievements Game ID:** " + gameId + "\n" +
+          "**Ссылка:** https://retroachievements.org/game/" + encodeURIComponent(gameId) + "\n\n" +
+          "**Почему стоит сыграть:**\n" + reason;
+
+        const issueUrl =
+          "https://github.com/" + GH_OWNER + "/" + GH_REPO + "/issues/new" +
+          "?title=" + encodeURIComponent(issueTitle) +
+          "&body=" + encodeURIComponent(issueBody);
 
         if (cost > 0) {
           acc.cartridges -= cost;
@@ -1425,43 +1505,15 @@
         acc.suggestions.unshift({ gameId, reason, cost, at: Date.now() });
         unlockAchievement("v_suggest");
         saveState();
-
-        let delivered = false;
-        const email = String(state.notifyEmail || "").trim();
-        if (email) {
-          try {
-            const resp = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(email), {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Accept": "application/json" },
-              body: JSON.stringify({
-                _subject: "Новый совет по игре от " + displayName,
-                Зритель: displayName,
-                "Game ID": gameId,
-                Причина: reason
-              })
-            });
-            delivered = resp.ok;
-          } catch (_err) {
-            delivered = false;
-          }
-        }
-
         renderAll();
+
+        window.open(issueUrl, "_blank", "noopener,noreferrer");
+
         out.style.color = "var(--neon-green)";
-        out.textContent = delivered
-          ? "Совет отправлен на почту стримера!\n\n" + messageText
-          : "Совет сохранён" + (email ? ", но отправить на почту не вышло" : "") +
-            ". Скопируй текст и пришли его стримеру в чат или вайсп:\n\n" + messageText;
+        out.textContent =
+          "Открылась страница GitHub с готовой заявкой — войди там (если ещё не вошёл) и нажми «Submit new issue», чтобы она дошла до стримера.";
         document.getElementById("sg-gameid").value = "";
         document.getElementById("sg-reason").value = "";
-        btn.disabled = false;
-      });
-
-      document.getElementById("notify-email").addEventListener("change", (e) => {
-        if (!isCreatorUser()) return;
-        state.notifyEmail = e.target.value.trim();
-        saveState();
-        showToast("Почта для советов сохранена");
       });
 
       document.getElementById("ra-username").addEventListener("change", (e) => {
