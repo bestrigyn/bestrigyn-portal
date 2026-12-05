@@ -297,7 +297,7 @@
       <div class="tabs-group">
         <button class="tab-btn active" data-tab="completed" type="button">🎮 Пройденные</button>
         <button class="tab-btn" data-tab="viewers" type="button">🏆 Достижения зрителей</button>
-        <button class="tab-btn" data-tab="minigames" type="button">🕹 Мини-игры</button>
+        <button class="tab-btn" data-tab="suggest" type="button">💡 Посоветовать игру</button>
         <button class="tab-btn" data-tab="boxes" type="button">🎁 Боксы и награды</button>
         <button class="tab-btn" data-tab="profile" type="button">👤 Мой профиль</button>
       </div>
@@ -317,7 +317,7 @@
             <div>
               <h1 class="summary-title">Общие данные о пройденных играх</h1>
               <p class="summary-sub">
-                Канал: <a href="https://www.twitch.tv/bestrigyn" target="_blank" rel="noopener noreferrer" style="color: var(--neon-green); font-weight: 700;">https://www.twitch.tv/bestrigyn</a> · RetroAchievements и оценки стримера
+                Канал: <a href="https://www.twitch.tv/bestrigyn" target="_blank" rel="noopener noreferrer" style="color: var(--neon-green); font-weight: 700;">https://www.twitch.tv/bestrigyn</a> · оценки стримера
               </p>
             </div>
             <div class="stats-row mono">
@@ -348,29 +348,40 @@
         <span class="rivet bl"></span><span class="rivet br"></span>
         <div class="crt-panel">
           <h2 class="summary-title">Достижения зрителей</h2>
-          <p class="summary-sub">Открываются при входе через Twitch, получении наград за стрим, прохождении мини-игр и открытии Ретро Боксов.</p>
+          <p class="summary-sub">Открываются при входе через Twitch, получении наград за стрим, отправке советов по играм и открытии Ретро Боксов.</p>
           <div id="viewer-ach-list" class="games-grid"></div>
         </div>
       </div>
     </section>
 
-    <!-- РАЗДЕЛ 3: МИНИ-ИГРЫ -->
-    <section id="section-minigames" class="hidden">
+    <!-- РАЗДЕЛ 3: ПОСОВЕТОВАТЬ ИГРУ -->
+    <section id="section-suggest" class="hidden">
       <div class="wood-frame">
         <span class="rivet tl"></span><span class="rivet tr"></span>
         <span class="rivet bl"></span><span class="rivet br"></span>
         <div class="crt-panel">
-          <h2 class="summary-title">Мини-игра: «Угадай код картриджа»</h2>
-          <p class="summary-sub">Подбери трёхзначный код от 100 до 105 (подсказка: число чётное и больше 102). Награда за победу: +150 📼 и +25 💎.</p>
+          <h2 class="summary-title">Посоветуй игру для стрима</h2>
+          <p class="summary-sub">Укажи Game ID игры на RetroAchievements и напиши, почему стримеру стоит в неё сыграть. Первый совет бесплатный, каждый следующий — 600 📼.</p>
 
-          <div class="form-grid" style="align-items: end; max-width: 460px;">
+          <div class="form-grid" style="max-width: 640px;">
             <div class="field">
-              <label for="guess-input">Код картриджа (100–105)</label>
-              <input id="guess-input" class="mono" type="number" min="100" max="105" value="104" />
+              <label for="sg-gameid">Game ID на RetroAchievements</label>
+              <input id="sg-gameid" class="mono" type="text" placeholder="Например: 1871" />
             </div>
-            <button id="btn-guess" class="btn btn-green" type="button">Проверить код</button>
           </div>
-          <p id="guess-result" class="summary-sub mono" style="margin-top: 12px; font-weight: 700;"></p>
+          <div class="field" style="margin-top: 12px; max-width: 640px;">
+            <label for="sg-reason">Почему стоит в это сыграть</label>
+            <textarea id="sg-reason" placeholder="Коротко опиши игру и почему она подойдёт для стрима..."></textarea>
+          </div>
+
+          <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <button id="btn-send-suggestion" class="btn btn-green" type="button">Отправить совет</button>
+            <span id="sg-price-label" class="mono game-meta"></span>
+          </div>
+          <p id="sg-result" class="summary-sub mono" style="margin-top: 12px; font-weight: 700; white-space: pre-wrap;"></p>
+
+          <h3 class="game-name" style="font-size: 16px; margin-top: 20px;">Твои отправленные советы</h3>
+          <div id="sg-history" class="mini-chips mono" style="margin-top: 8px;"></div>
         </div>
       </div>
     </section>
@@ -513,6 +524,21 @@
 
           <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 18px 0;" />
 
+          <h3 class="game-name" style="font-size: 16px;">📮 Советы зрителей</h3>
+          <p class="summary-sub">
+            Необязательно: укажи почту, и советы зрителей будут сразу приходить туда (через бесплатный сервис formsubmit.co).
+            При первом совете он пришлёт тебе письмо с просьбой подтвердить почту — подтверди его один раз. Без почты совет
+            всё равно сохранится у зрителя, и он сможет скопировать его и прислать тебе в чат сам.
+          </p>
+          <div class="form-grid" style="max-width: 420px;">
+            <div class="field">
+              <label for="notify-email">Почта для советов (необязательно)</label>
+              <input id="notify-email" class="mono" type="email" placeholder="example@mail.com" />
+            </div>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 18px 0;" />
+
           <h3 class="game-name" style="font-size: 16px;">Добавить игру и отзыв на витрину</h3>
           <div class="form-grid">
             <div class="field">
@@ -615,7 +641,7 @@
       const VIEWER_ACHIEVEMENTS = [
         { id: "v_login", title: "В эфире через Twitch", desc: "Авторизуйся через аккаунт Twitch", c: 0, d: 0 },
         { id: "v_daily", title: "Постоянный зритель", desc: "Забери награду за посещение стрим-дня", c: 50, d: 0 },
-        { id: "v_game", title: "Взломщик кода", desc: "Угадай верный код картриджа в мини-игре", c: 150, d: 25 },
+        { id: "v_suggest", title: "Советчик", desc: "Отправь свой первый совет стримеру", c: 150, d: 25 },
         { id: "v_box", title: "Охотник за фонами", desc: "Открой свой первый Ретро Бокс", c: 0, d: 15 }
       ];
 
@@ -626,7 +652,9 @@
           claimedDays: [],
           unlockedAch: [],
           inventory: ["Базовый CRT"],
-          activeSkin: "Базовый CRT"
+          activeSkin: "Базовый CRT",
+          suggestionsUsedFree: false,
+          suggestions: []
         };
       }
 
@@ -636,6 +664,7 @@
           activeTab: "completed",
           raUsername: "bestrigyn",
           raApiKey: "",
+          notifyEmail: "",
           currentUser: null,
           games: [],
           accounts: {}
@@ -1033,7 +1062,7 @@
         document.querySelectorAll("[data-tab]").forEach((btn) => {
           btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
         });
-        ["completed", "viewers", "minigames", "boxes", "profile", "admin"].forEach((name) => {
+        ["completed", "viewers", "suggest", "boxes", "profile", "admin"].forEach((name) => {
           const sec = document.getElementById("section-" + name);
           if (sec) sec.classList.toggle("hidden", state.activeTab !== name);
         });
@@ -1222,11 +1251,36 @@
         });
       }
 
+      function renderSuggestTab() {
+        const priceLabel = document.getElementById("sg-price-label");
+        const historyEl = document.getElementById("sg-history");
+        if (!priceLabel || !historyEl) return;
+
+        const acc = getActiveAccount();
+        priceLabel.textContent = acc.suggestionsUsedFree
+          ? "Стоимость: 600 📼"
+          : "Первый совет бесплатный";
+
+        const list = Array.isArray(acc.suggestions) ? acc.suggestions : [];
+        if (!list.length) {
+          historyEl.innerHTML = '<span class="chip">Советов пока нет</span>';
+          return;
+        }
+        historyEl.innerHTML = list
+          .map((item) => {
+            const d = new Date(item.at).toLocaleDateString("ru-RU");
+            const priceTxt = item.cost ? item.cost + " 📼" : "бесплатно";
+            return '<span class="chip">Game ID ' + escapeHtml(item.gameId) + " · " + d + " · " + priceTxt + "</span>";
+          })
+          .join("");
+      }
+
       function renderAdminInputs() {
         document.getElementById("admin-redirect-uri").textContent = getRedirectUri();
         document.getElementById("ra-username").value = state.raUsername || "bestrigyn";
         document.getElementById("ra-api-key").value = state.raApiKey || "";
         document.getElementById("gh-token").value = state.ghToken || "";
+        document.getElementById("notify-email").value = state.notifyEmail || "";
         renderBackupStatus();
       }
 
@@ -1237,6 +1291,7 @@
         renderViewerAchievements();
         renderObsAndProfile();
         renderAdminInputs();
+        renderSuggestTab();
       }
 
       document.querySelectorAll("[data-tab]").forEach((btn) => {
@@ -1328,26 +1383,85 @@
         renderObsAndProfile();
       });
 
-      document.getElementById("btn-guess").addEventListener("click", () => {
+      document.getElementById("btn-send-suggestion").addEventListener("click", async () => {
         if (!state.currentUser) {
           showToast("Сначала войди через Twitch");
           return;
         }
-        const guess = Number(document.getElementById("guess-input").value);
-        const out = document.getElementById("guess-result");
-        if (guess === 104) {
-          const acc = getActiveAccount();
-          acc.cartridges += 150;
-          acc.crystals += 25;
-          unlockAchievement("v_game");
-          saveState();
-          renderAll();
-          out.style.color = "var(--neon-green)";
-          out.textContent = "Верно! Код 104 — начислено +150 📼 и +25 💎.";
-        } else {
-          out.style.color = "#fbbf24";
-          out.textContent = "Неверный код. Подсказка: чётное число больше 102.";
+        const acc = getActiveAccount();
+        const gameId = document.getElementById("sg-gameid").value.trim();
+        const reason = document.getElementById("sg-reason").value.trim();
+        const out = document.getElementById("sg-result");
+        const btn = document.getElementById("btn-send-suggestion");
+
+        if (!gameId) {
+          showToast("Укажи Game ID на RetroAchievements");
+          return;
         }
+        if (!reason) {
+          showToast("Напиши, почему стоит сыграть");
+          return;
+        }
+
+        const cost = acc.suggestionsUsedFree ? 600 : 0;
+        if (cost > 0 && acc.cartridges < cost) {
+          showToast("Недостаточно картриджей (нужно 600 📼)");
+          return;
+        }
+
+        btn.disabled = true;
+        const displayName = state.currentUser.displayName || state.currentUser.login;
+        const messageText =
+          "Совет от " + displayName + " для bestrigyn\n" +
+          "RetroAchievements Game ID: " + gameId + "\n" +
+          "Почему стоит сыграть: " + reason + "\n" +
+          "Ссылка: https://retroachievements.org/game/" + encodeURIComponent(gameId);
+
+        if (cost > 0) {
+          acc.cartridges -= cost;
+        } else {
+          acc.suggestionsUsedFree = true;
+        }
+        acc.suggestions.unshift({ gameId, reason, cost, at: Date.now() });
+        unlockAchievement("v_suggest");
+        saveState();
+
+        let delivered = false;
+        const email = String(state.notifyEmail || "").trim();
+        if (email) {
+          try {
+            const resp = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(email), {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify({
+                _subject: "Новый совет по игре от " + displayName,
+                Зритель: displayName,
+                "Game ID": gameId,
+                Причина: reason
+              })
+            });
+            delivered = resp.ok;
+          } catch (_err) {
+            delivered = false;
+          }
+        }
+
+        renderAll();
+        out.style.color = "var(--neon-green)";
+        out.textContent = delivered
+          ? "Совет отправлен на почту стримера!\n\n" + messageText
+          : "Совет сохранён" + (email ? ", но отправить на почту не вышло" : "") +
+            ". Скопируй текст и пришли его стримеру в чат или вайсп:\n\n" + messageText;
+        document.getElementById("sg-gameid").value = "";
+        document.getElementById("sg-reason").value = "";
+        btn.disabled = false;
+      });
+
+      document.getElementById("notify-email").addEventListener("change", (e) => {
+        if (!isCreatorUser()) return;
+        state.notifyEmail = e.target.value.trim();
+        saveState();
+        showToast("Почта для советов сохранена");
       });
 
       document.getElementById("ra-username").addEventListener("change", (e) => {
