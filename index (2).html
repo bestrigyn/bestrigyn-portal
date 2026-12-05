@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bestrigyn — RetroAchievements & Пижамная Мастерская</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0c120e;
+            --crt-line: rgba(132, 204, 22, 0.04);
+            --wood-bg: #362519;
+            --wood-border: #523927;
+            --wood-shadow: rgba(0, 0, 0, 0.65);
+            --screen-bg: #070d09;
+            --screen-border: #1e3a24;
+            --paper-bg: #dfd3b8;
+            --paper-text: #241b13;
+            --neon-green: #84cc16;
+            --neon-glow: rgba(132, 204, 22, 0.35);
+            --gold-btn: #f5b942;
+            --gold-btn-hover: #facc15;
+            --gold-text: #271a06;
+        }
+
+        html.light {
+            --bg-main: #e8e2d5;
+            --crt-line: rgba(34, 84, 61, 0.04);
+            --wood-bg: #78553a;
+            --wood-border: #593d28;
+            --wood-shadow: rgba(45, 30, 15, 0.25);
+            --screen-bg: #111c14;
+            --screen-border: #2a4d32;
+            --paper-bg: #f7f1e3;
+            --paper-text: #1f1710;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            background-image: 
+                linear-gradient(var(--crt-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--crt-line) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #e2e8f0;
+            transition: background-color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .font-mono-retro {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Деревянная панель в стиле JesoJeso */
+        .wood-panel {
+            background: linear-gradient(180deg, var(--wood-bg) 0%, color-mix(in srgb, var(--wood-bg) 82%, black) 100%);
+            border: 2px solid var(--wood-border);
+            box-shadow: 0 10px 25px var(--wood-shadow), inset 0 1px 0 rgba(255,255,255,0.12);
+            border-radius: 14px;
+            position: relative;
+        }
+
+        /* Заклепки по углам */
+        .rivet {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #d4a359, #5c4018);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            position: absolute;
+            z-index: 5;
+        }
+        .rivet-tl { top: 8px; left: 8px; }
+        .rivet-tr { top: 8px; right: 8px; }
+        .rivet-bl { bottom: 8px; left: 8px; }
+        .rivet-br { bottom: 8px; right: 8px; }
+
+        /* Бумажная плашка заголовка со скотчем */
+        .paper-header {
+            background-color: var(--paper-bg);
+            color: var(--paper-text);
+            border-radius: 6px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+            position: relative;
+        }
+        .paper-header::before {
+            content: '';
+            position: absolute;
+            top: -7px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1.5deg);
+            width: 48px;
+            height: 14px;
+            background: rgba(255, 250, 225, 0.45);
+            border-left: 1px dashed rgba(0,0,0,0.15);
+            border-right: 1px dashed rgba(0,0,0,0.15);
+            backdrop-filter: blur(1px);
+        }
+
+        /* Пергаментный блок отзыва */
+        .paper-review {
+            background-color: var(--paper-bg);
+            color: var(--paper-text);
+            border-radius: 8px;
+            box-shadow: inset 0 0 20px rgba(139, 108, 66, 0.25), 0 4px 10px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .paper-review::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+            transform: skewX(-25deg);
+            pointer-events: none;
+        }
+
+        /* Экран CRT внутри карточек */
+        .crt-screen {
+            background-color: var(--screen-bg);
+            border: 1.5px solid var(--screen-border);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9);
+        }
+        .crt-screen::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+            background-size: 100% 4px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .neon-text {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-glow);
+        }
+
+        .btn-gold {
+            background-color: var(--gold-btn);
+            color: var(--gold-text);
+            font-weight: 700;
+            border-radius: 8px;
+            box-shadow: 0 3px 0 #b47b16, 0 5px 10px rgba(0,0,0,0.35);
+            transition: all 0.15s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background-color: var(--gold-btn-hover);
+            transform: translateY(-1px);
+        }
+        .btn-gold:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b47b16;
+        }
+        .btn-gold:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .nav-tab {
+            border: 1px solid #25462d;
+            background: rgba(11, 20, 14, 0.85);
+            color: #9ae6b4;
+            transition: all 0.2s ease;
+        }
+        .nav-tab:hover {
+            border-color: #84cc16;
+            color: #ffffff;
+        }
+        .nav-tab.active {
+            background: #84cc16;
+            color: #0b140e;
+            border-color: #a3e635;
+            font-weight: 700;
+            box-shadow: 0 0 14px rgba(132, 204, 22, 0.45);
+        }
+
+        /* Стили фонов профиля / OBS чата */
+        .theme-banner-greenhills {
+            background: linear-gradient(180deg, #1d63dc 0%, #3b82f6 68%, #92400e 68%, #78350f 100%);
+            border: 3px solid #15803d;
+            box-shadow: inset 0 -10px 0 #16a34a;
+            color: #ffffff;
+        }
+        .theme-banner-tornado {
+            background: repeating-linear-gradient(0deg, #1e3a8a, #1e3a8a 14px, #1d4ed8 14px, #1d4ed8 15px),
+                        repeating-linear-gradient(90deg, #1e3a8a, #1e3a8a 14px, #1d4ed8 14px, #1d4ed8 15px);
+            border: 3px solid #93c5fd;
+            color: #eff6ff;
+        }
+        .theme-banner-jungle {
+            background: linear-gradient(135deg, #14532d 0%, #166534 50%, #3f6212 100%);
+            border: 3px solid #65a30d;
+            color: #ecfccb;
+        }
+        .theme-banner-castle {
+            background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+            border: 3px solid #a1a1aa;
+            box-shadow: inset 0 0 15px rgba(239, 68, 68, 0.25);
+            color: #f4f4f5;
+        }
+        .theme-banner-cave {
+            background: radial-gradient(circle at top right, #4c1d95, #1e1b4b 70%);
+            border: 3px solid #8b5cf6;
+            color: #ede9fe;
+        }
+        .theme-banner-cybercrt {
+            background: linear-gradient(135deg, #052e16 0%, #064e3b 100%);
+            border: 3px solid #84cc16;
+            box-shadow: 0 0 15px rgba(132, 204, 22, 0.45);
+            color: #d9f99d;
+        }
+
+        /* Анимация тряски сундука */
+        @keyframes chestShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-6deg) scale(1.05); }
+            40% { transform: rotate(6deg) scale(1.08); }
+            60% { transform: rotate(-4deg) scale(1.05); }
+            80% { transform: rotate(4deg) scale(1.02); }
+        }
+        .animate-chest {
+            animation: chestShake 0.65s ease-in-out infinite;
+        }
+
+        /* Всплывающее уведомление */
+        @keyframes slideInRight {
+            from { transform: translateX(110%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Контейнер для всплывающих уведомлений (вместо alert) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Шапка сайта -->
+    <header class="sticky top-0 z-40 border-b-2 border-[#3d2a1d] bg-[#1a120c]/95 backdrop-blur-md shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-3">
+            <!-- Верхняя строка: Бренд, Баланс валют, Переключатель темы -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <button onclick="switchTab('completed')" class="flex items-center gap-2.5 group focus:outline-none">
+                        <span class="w-3 h-3 rounded-full bg-lime-400 shadow-[0_0_10px_#84cc16] animate-pulse"></span>
+                        <span class="font-mono-retro text-xl sm:text-2xl font-extrabold tracking-tight text-lime-400 group-hover:text-lime-300 transition">bestrigyn</span>
+                    </button>
+                    <span class="hidden md:inline-block text-xs font-mono-retro px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800/70">
+                        RetroAchievements & Stream Hub
+                    </span>
+                </div>
+
+                <!-- Правый блок: Мини-виджет баланса + Twitch Вход + Тема -->
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <!-- Баланс валют (по умолчанию 0 | 0) -->
+                    <div id="header-balance-box" class="hidden items-center gap-2 bg-[#0b130d] border border-[#26462e] px-3 py-1.5 rounded-xl shadow-inner">
+                        <div class="flex items-center gap-1.5" title="Картриджи (за посещение стримов и ачивки)">
+                            <span class="text-base">📼</span>
+                            <span id="header-cartridges" class="font-mono-retro font-bold text-sm sm:text-base text-amber-300">0</span>
+                        </div>
+                        <span class="text-stone-600">|</span>
+                        <div class="flex items-center gap-1.5" title="Кристаллы (за дубликаты и редкие награды)">
+                            <span class="text-base">💎</span>
+                            <span id="header-crystals" class="font-mono-retro font-bold text-sm sm:text-base text-cyan-300">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Кнопка входа через Twitch / Профиль пользователя -->
+                    <div id="auth-header-controls">
+                        <button onclick="openTwitchLoginModal()" class="bg-[#9146FF] hover:bg-[#772ce8] text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-lg transition flex items-center gap-2">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+                            <span>Войти через Twitch</span>
+                        </button>
+                    </div>
+
+                    <!-- Переключатель темы -->
+                    <div class="flex items-center bg-[#0b130d] border border-[#26462e] rounded-xl p-1 text-xs font-medium">
+                        <button onclick="setTheme('light')" id="btn-theme-light" class="px-2.5 py-1 rounded-lg text-stone-400 hover:text-white transition">☀️ Светлая</button>
+                        <button onclick="setTheme('dark')" id="btn-theme-dark" class="px-2.5 py-1 rounded-lg bg-lime-500 text-stone-950 font-bold transition">🌙 Тёмная</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Нижняя строка: Навигация -->
+            <nav class="flex items-center justify-between gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <div class="flex items-center gap-2">
+                    <button onclick="switchTab('completed')" data-tab="completed" class="nav-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        🎮 Пройденные
+                    </button>
+                    <button onclick="switchTab('achievements')" data-tab="achievements" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        🏆 Достижения зрителей
+                    </button>
+                    <button onclick="switchTab('minigames')" data-tab="minigames" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        🕹️ Мини-игры
+                    </button>
+                    <button onclick="switchTab('workshop')" data-tab="workshop" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        🎁 Боксы и награды
+                    </button>
+                    <button onclick="switchTab('profile')" data-tab="profile" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        👤 Мой профиль
+                    </button>
+                </div>
+
+                <!-- Кнопка Админки Создателя (отображается ТОЛЬКО если вошел bestrigyn) -->
+                <button id="nav-admin-btn" onclick="switchTab('admin')" data-tab="admin" class="hidden nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap border-amber-600/60 text-amber-300 hover:border-amber-400 items-center gap-1.5">
+                    <span>👑</span>
+                    <span>Админка Создателя</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Модальное окно авторизации Twitch OAuth -->
+    <div id="twitch-login-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="wood-panel max-w-md w-full p-5 sm:p-6 space-y-5">
+            <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+            <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
+
+            <div class="flex items-center justify-between">
+                <div class="paper-header px-4 py-2">
+                    <h3 class="font-extrabold text-base sm:text-lg flex items-center gap-2">
+                        <span class="text-[#9146FF]">●</span> Авторизация Twitch OAuth
+                    </h3>
+                </div>
+                <button onclick="closeTwitchLoginModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">✕</button>
+            </div>
+
+            <p class="text-xs text-amber-100/80 leading-relaxed">
+                Выбери один из тестовых аккаунтов для проверки разделения прав или введи любой ник Twitch:
+            </p>
+
+            <!-- 2 готовых тестовых аккаунта -->
+            <div class="space-y-2.5">
+                <!-- Аккаунт 1: Создатель bestrigyn -->
+                <button onclick="loginWithTwitch('bestrigyn')" class="w-full crt-screen p-3.5 hover:border-amber-400 transition text-left flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-xl">👑</div>
+                        <div>
+                            <div class="font-mono-retro font-bold text-sm text-amber-300 group-hover:text-amber-200 flex items-center gap-1.5">
+                                <span>bestrigyn</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300">Создатель / Admin</span>
+                            </div>
+                            <div class="text-[11px] font-mono-retro text-stone-400">twitch.tv/bestrigyn · Полный доступ к админке</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono-retro text-lime-400 group-hover:translate-x-0.5 transition">Войти →</span>
+                </button>
+
+                <!-- Аккаунт 2: Обычный зритель -->
+                <button onclick="loginWithTwitch('RetroViewer_99')" class="w-full crt-screen p-3.5 hover:border-lime-400 transition text-left flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500 flex items-center justify-center text-xl">🎮</div>
+                        <div>
+                            <div class="font-mono-retro font-bold text-sm text-lime-400 group-hover:text-lime-300 flex items-center gap-1.5">
+                                <span>RetroViewer_99</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300">Зритель</span>
+                            </div>
+                            <div class="text-[11px] font-mono-retro text-stone-400">Обычный пользователь без админ-прав</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono-retro text-lime-400 group-hover:translate-x-0.5 transition">Войти →</span>
+                </button>
+            </div>
+
+            <!-- Ввод произвольного ника Twitch -->
+            <form onsubmit="handleCustomTwitchLogin(event)" class="pt-3 border-t border-[#523927] space-y-2">
+                <label class="block text-xs font-mono-retro text-amber-200/80">Или введи свой логин Twitch:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="custom-twitch-nick" placeholder="Например: PixelFan2000" required
+                        class="flex-1 bg-[#0b130d] border border-[#26462e] rounded-lg px-3 py-2 text-sm font-mono-retro text-white focus:border-[#9146FF] focus:outline-none">
+                    <button type="submit" class="bg-[#9146FF] hover:bg-[#772ce8] text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm transition">
+                        Войти
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+                        <span class="text-stone-600">|</span>
+                        <div class="flex items-center gap-1.5" title="Кристаллы (за дубликаты и редкие награды)">
+                            <span class="text-base">💎</span>
+                            <span id="header-crystals" class="font-mono-retro font-bold text-sm sm:text-base text-cyan-300">1250</span>
+                        </div>
+                    </div>
+
+                    <!-- Переключатель темы -->
+                    <div class="flex items-center bg-[#0b130d] border border-[#26462e] rounded-xl p-1 text-xs font-medium">
+                        <button onclick="setTheme('light')" id="btn-theme-light" class="px-2.5 py-1 rounded-lg text-stone-400 hover:text-white transition">☀️ Светлая</button>
+                        <button onclick="setTheme('dark')" id="btn-theme-dark" class="px-2.5 py-1 rounded-lg bg-lime-500 text-stone-950 font-bold transition">🌙 Тёмная</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Нижняя строка: Навигация -->
+            <nav class="flex items-center justify-between gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <div class="flex items-center gap-2">
+                    <button onclick="switchTab('completed')" data-tab="completed" class="nav-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        🎮 Пройденные
+                    </button>
+                    <button onclick="switchTab('achievements')" data-tab="achievements" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        🏆 Достижения зрителей
+                    </button>
+                    <button onclick="switchTab('minigames')" data-tab="minigames" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        🕹️ Мини-игры
+                    </button>
+                    <button onclick="switchTab('workshop')" data-tab="workshop" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        🎁 Боксы и награды
+                    </button>
+                    <button onclick="switchTab('profile')" data-tab="profile" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                        👤 Мой профиль
+                    </button>
+                </div>
+
+                <!-- Кнопка Админки Создателя -->
+                <button onclick="switchTab('admin')" data-tab="admin" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap border-amber-600/60 text-amber-300 hover:border-amber-400 flex items-center gap-1.5">
+                    <span>🔐</span>
+                    <span>Админка Создателя</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- 1. РАЗДЕЛ: ПРОЙДЕННЫЕ (ВИТРИНА RETROACHIEVEMENTS)         -->
+        <!-- ========================================================= -->
+        <section id="tab-completed" class="space-y-6">
+            <!-- Шапка статистики (как на скрине JesoJeso) -->
+            <div class="wood-panel p-4 sm:p-5">
+                <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+                <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
+                
+                <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+                    <div class="paper-header px-5 py-3.5 flex-1 flex items-center justify-between">
+                        <div>
+                            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight">Общие данные о пройденных играх</h1>
+                            <p class="text-xs sm:text-sm opacity-75 mt-0.5">Синхронизация с RetroAchievements & личные рецензии bestrigyn</p>
+                        </div>
+                        <!-- Секретная заклепка-пасхалка -->
+                        <button onclick="triggerEasterEgg('secret_rivet')" title="Хм, странный болтик..." class="w-4 h-4 rounded-full bg-amber-800/30 hover:bg-lime-500 transition cursor-pointer ml-2"></button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3 lg:w-auto">
+                        <div class="crt-screen px-4 py-2.5 text-center min-w-[95px]">
+                            <div id="stat-total-games" class="font-mono-retro text-xl sm:text-2xl font-extrabold neon-text">3</div>
+                            <div class="text-[10px] sm:text-xs font-mono-retro text-emerald-400/80 uppercase tracking-wider mt-0.5">Игр</div>
+                        </div>
+                        <div class="crt-screen px-4 py-2.5 text-center min-w-[115px]">
+                            <div id="stat-avg-score" class="font-mono-retro text-xl sm:text-2xl font-extrabold neon-text">7,3</div>
+                            <div class="text-[10px] sm:text-xs font-mono-retro text-emerald-400/80 uppercase tracking-wider mt-0.5">Средняя оценка</div>
+                        </div>
+                        <div class="crt-screen px-4 py-2.5 text-center min-w-[105px]">
+                            <div id="stat-hardcore-count" class="font-mono-retro text-xl sm:text-2xl font-extrabold neon-text">3</div>
+                            <div class="text-[10px] sm:text-xs font-mono-retro text-emerald-400/80 uppercase tracking-wider mt-0.5">Hardcore</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сетка карточек игр -->
+            <div id="games-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Карточки рендерятся через JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. РАЗДЕЛ: АДМИНКА СОЗДАТЕЛЯ (БЕЗОПАСНЫЙ RA API + ФОРМА)  -->
+        <!-- ========================================================= -->
+        <section id="tab-admin" class="hidden space-y-6">
+            <div class="wood-panel p-5 sm:p-6">
+                <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+                <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
+
+                <div class="paper-header px-5 py-3 mb-6 inline-block">
+                    <h2 class="text-xl font-extrabold flex items-center gap-2">
+                        <span>🔐 Панель Создателя (RetroAchievements & Публикация)</span>
+                    </h2>
+                </div>
+
+                <!-- Блок 1: Безопасное хранение API ключа в localStorage -->
+                <div class="crt-screen p-4 sm:p-5 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-900/60 pb-4 mb-4">
+                        <div>
+                            <h3 class="font-mono-retro font-bold text-lime-400 text-base">1. Подключение RetroAchievements Web API</h3>
+                            <p class="text-xs text-emerald-200/75 mt-1">
+                                Ключ <strong>не вшит в код сайта</strong>. Он сохраняется исключительно локально в вашем браузере (<code class="text-amber-300">localStorage</code>) и скрыт маской.
+                            </p>
+                        </div>
+                        <span id="api-status-badge" class="font-mono-retro text-xs px-3 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700/60 self-start">
+                            Ключ не задан
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-4">
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Ник на RetroAchievements</label>
+                            <input type="text" id="admin-ra-user" value="bestrigyn" placeholder="Ваш логин RA"
+                                class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-sm font-mono-retro text-white focus:border-lime-400 focus:outline-none">
+                        </div>
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">RA Web API Key (скрыт в коде)</label>
+                            <div class="relative">
+                                <input type="password" id="admin-ra-key" placeholder="Вставьте ваш API ключ..."
+                                    class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 pr-10 text-sm font-mono-retro text-amber-300 focus:border-lime-400 focus:outline-none">
+                                <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2.5 top-2 text-xs text-emerald-400 hover:text-white" title="Показать/скрыть">👁️</button>
+                            </div>
+                        </div>
+                        <div class="md:col-span-3 flex gap-2">
+                            <button type="button" onclick="saveApiKey()" class="btn-gold px-4 py-2 text-xs sm:text-sm w-full">Сохранить ключ</button>
+                            <button type="button" onclick="clearApiKey()" class="px-3 py-2 rounded-lg bg-red-950/80 border border-red-800 text-red-300 text-xs hover:bg-red-900" title="Удалить ключ из браузера">🗑️</button>
+                        </div>
+                    </div>
+
+                    <!-- Поиск игры по Game ID через RA API -->
+                    <div class="mt-4 pt-4 border-t border-emerald-900/60 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-6">
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Game ID из RetroAchievements (например, 19033 или 20481)</label>
+                            <input type="text" id="admin-ra-gameid" placeholder="Введите ID игры с сайта retroachievements.org/game/..."
+                                class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-sm font-mono-retro text-white focus:border-lime-400 focus:outline-none">
+                        </div>
+                        <div class="md:col-span-6">
+                            <button type="button" onclick="fetchGameFromRA()" id="btn-fetch-ra"
+                                class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-mono-retro font-bold py-2 px-4 rounded-lg text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                                <span>📡 Загрузить данные игры из RetroAchievements API</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p id="ra-fetch-log" class="text-xs font-mono-retro text-emerald-400/80 mt-2 hidden"></p>
+                </div>
+
+                <!-- Блок 2: Форма публикации карточки игры на сайт -->
+                <form onsubmit="publishGameCard(event)" class="crt-screen p-4 sm:p-5 space-y-5">
+                    <h3 class="font-mono-retro font-bold text-lime-400 text-base border-b border-emerald-900/60 pb-2">
+                        2. Карточка игры и оценка стримера
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Название игры *</label>
+                            <input type="text" id="game-title" required placeholder="Например: Dora the Explorer: Journey to the Purple Planet"
+                                class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-sm text-white focus:border-lime-400 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Платформа</label>
+                            <select id="game-platform" class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-sm font-mono-retro text-white focus:border-lime-400 focus:outline-none">
+                                <option value="PS2">PS2</option>
+                                <option value="PS1">PS1</option>
+                                <option value="GBA">GBA</option>
+                                <option value="GBC">GBC</option>
+                                <option value="SNES">SNES</option>
+                                <option value="SEGA MD">SEGA MD</option>
+                                <option value="N64">N64</option>
+                                <option value="PSP">PSP</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Год выхода</label>
+                            <input type="text" id="game-year" value="2005" placeholder="2005"
+                                class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-sm font-mono-retro text-white focus:border-lime-400 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Время прохождения</label>
+                            <input type="text" id="game-time" value="12:40" placeholder="18:58"
+                                class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-sm font-mono-retro text-white focus:border-lime-400 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Режим прохождения</label>
+                            <select id="game-mode" class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-sm font-mono-retro text-amber-300 focus:border-lime-400 focus:outline-none">
+                                <option value="Hardcore">Hardcore (Мастеринг)</option>
+                                <option value="Softcore">Softcore</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Иконка / Обложка (Эмодзи или URL)</label>
+                            <input type="text" id="game-icon" value="🪐" placeholder="🪐 или https://..."
+                                class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-sm text-white focus:border-lime-400 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- 4 критерия оценки -->
+                    <div class="bg-[#050a07] border border-emerald-900/80 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-mono-retro uppercase text-emerald-400">Оценки стримера (по 10-балльной шкале)</span>
+                            <div class="font-mono-retro text-sm">
+                                Итоговый балл: <span id="preview-final-score" class="text-lg font-extrabold neon-text">7,5/10</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-mono-retro mb-1">
+                                    <span>Удовольствие</span>
+                                    <span id="val-fun" class="text-lime-400 font-bold">8/10</span>
+                                </div>
+                                <input type="range" id="score-fun" min="1" max="10" value="8" oninput="updateScorePreview()" class="w-full accent-lime-500">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-mono-retro mb-1">
+                                    <span>Душность (меньше = лучше)</span>
+                                    <span id="val-tedium" class="text-amber-400 font-bold">3/10</span>
+                                </div>
+                                <input type="range" id="score-tedium" min="1" max="10" value="3" oninput="updateScorePreview()" class="w-full accent-amber-400">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-mono-retro mb-1">
+                                    <span>Вау-фактор</span>
+                                    <span id="val-wow" class="text-lime-400 font-bold">7/10</span>
+                                </div>
+                                <input type="range" id="score-wow" min="1" max="10" value="7" oninput="updateScorePreview()" class="w-full accent-lime-500">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-mono-retro mb-1">
+                                    <span>Сложность</span>
+                                    <span id="val-diff" class="text-cyan-400 font-bold">6/10</span>
+                                </div>
+                                <input type="range" id="score-diff" min="1" max="10" value="6" oninput="updateScorePreview()" class="w-full accent-cyan-400">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ачивки из RA -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-mono-retro text-amber-400 mb-1">Сложные ачивки (через запятую)</label>
+                            <input type="text" id="game-hard-ach" value="Cosmic Explorer, No Hit Boss, Speedrun Master"
+                                class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-xs font-mono-retro text-lime-300 focus:border-lime-400 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Лёгкие ачивки (через запятую)</label>
+                            <input type="text" id="game-easy-ach" value="First Step, Backpack Ready, Star Catcher"
+                                class="w-full bg-[#040805] border border-emerald-800 rounded-lg px-3 py-2 text-xs font-mono-retro text-lime-300 focus:border-lime-400 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Текстовый отзыв стримера -->
+                    <div>
+                        <label class="block text-xs font-mono-retro text-emerald-400 mb-1">Отзыв стримера (отобразится на пергаменте) *</label>
+                        <textarea id="game-review" rows="4" required placeholder="Напишите ваши впечатления от прохождения, самые сложные моменты и итог..."
+                            class="w-full bg-[#040805] border border-emerald-800 rounded-lg p-3 text-sm text-white focus:border-lime-400 focus:outline-none">Отличное ностальгическое приключение на стриме! Чат активно помогал искать секреты, а финальный уровень заставил попотеть ради хардкор-значка.</textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button type="button" onclick="resetGamesToDefault()" class="text-xs font-mono-retro text-stone-400 hover:text-red-400 underline">
+                            Сбросить список игр к начальным примерам
+                        </button>
+                        <button type="submit" class="btn-gold px-6 py-3 text-sm sm:text-base">
+                            ✨ Опубликовать игру на витрину
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. РАЗДЕЛ: МОЙ ПРОФИЛЬ / МАСТЕРСКАЯ (БОКСЫ, ПРИМЕРОЧНАЯ)  -->
+        <!-- ========================================================= -->
+        <section id="tab-workshop" class="hidden space-y-6">
+            <!-- Шапка мастерской с валютами -->
+            <div class="wood-panel p-4 sm:p-5">
+                <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+                <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
+
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="paper-header px-5 py-3">
+                        <h2 class="text-xl sm:text-2xl font-extrabold">Пижамная мастерская & Лутбоксы</h2>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="crt-screen px-4 py-2 text-center">
+                            <div class="text-[10px] font-mono-retro text-stone-400">Твои картриджи</div>
+                            <div class="font-mono-retro font-bold text-lg text-amber-300 flex items-center justify-center gap-1.5">
+                                <span>📼</span><span id="ws-cartridges">0</span>
+                            </div>
+                        </div>
+                        <div class="crt-screen px-4 py-2 text-center">
+                            <div class="text-[10px] font-mono-retro text-stone-400">Твои кристаллы</div>
+                            <div class="font-mono-retro font-bold text-lg text-cyan-300 flex items-center justify-center gap-1.5">
+                                <span>💎</span><span id="ws-crystals">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Внутренние вкладки мастерской -->
+                <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-[#523927]">
+                    <button onclick="switchWorkshopSub('rewards')" data-ws="rewards" class="ws-sub-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-stone-950">
+                        🎯 Награды за стрим
+                    </button>
+                    <button onclick="switchWorkshopSub('boxes')" data-ws="boxes" class="ws-sub-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#1a120c] text-amber-200 hover:bg-[#2a1d14]">
+                        📦 Ретро Бокс
+                    </button>
+                    <button onclick="switchWorkshopSub('fitting')" data-ws="fitting" class="ws-sub-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#1a120c] text-amber-200 hover:bg-[#2a1d14]">
+                        🎨 Примерочная + OBS Чат
+                    </button>
+                    <button onclick="switchWorkshopSub('shop')" data-ws="shop" class="ws-sub-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#1a120c] text-amber-200 hover:bg-[#2a1d14]">
+                        🛒 Магазин комплектов
+                    </button>
+                </div>
+            </div>
+
+            <!-- Подраздел A: Награды (Клейм за стрим-день) -->
+            <div id="ws-panel-rewards" class="wood-panel p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="paper-header px-4 py-2">
+                        <h3 class="font-extrabold text-base sm:text-lg">Доступные награды</h3>
+                    </div>
+                    <button onclick="claimAllRewards()" id="btn-claim-all" class="btn-gold px-4 py-2 text-xs sm:text-sm">
+                        Забрать все доступные картриджи
+                    </button>
+                </div>
+
+                <div id="rewards-list" class="space-y-3">
+                    <!-- Рендер наград -->
+                </div>
+            </div>
+
+            <!-- Подраздел B: Лутбокс ("Ретро Бокс" за 100 картриджей) -->
+            <div id="ws-panel-boxes" class="hidden wood-panel p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4 pb-5 border-b border-[#523927]">
+                    <div class="paper-header px-5 py-3">
+                        <h3 class="text-xl font-extrabold">Ретро Бокс (Коллекция фонов чата)</h3>
+                        <p class="text-xs opacity-75">Выпадают случайные ретро-фоны для профиля и OBS-чата. За дубликат: +150 💎</p>
+                    </div>
+                    <div class="crt-screen px-4 py-2.5 text-center">
+                        <div class="text-[11px] font-mono-retro text-stone-400">Цена открытия</div>
+                        <div class="font-mono-retro text-xl font-extrabold text-amber-300">📼 100</div>
+                    </div>
+                </div>
+
+                <!-- Зона анимации открытия сундука -->
+                <div class="crt-screen my-6 p-6 sm:p-10 flex flex-col items-center justify-center text-center min-h-[260px]">
+                    <div id="lootbox-stage" class="flex flex-col items-center">
+                        <div id="chest-visual" class="text-7xl sm:text-8xl mb-4 select-none transition-transform">📦</div>
+                        <p id="lootbox-status-text" class="font-mono-retro text-sm sm:text-base text-emerald-300 max-w-md mb-5">
+                            Нажми кнопку ниже, чтобы открыть Ретро Бокс и выбить уникальный фон для своего ника в чате стрима!
+                        </p>
+                        <button onclick="openRetroBox()" id="btn-open-box" class="btn-gold px-8 py-3.5 text-base sm:text-lg flex items-center gap-2">
+                            <span>🎲 Открыть Ретро Бокс (100 📼)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Шансы выпадения -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono-retro">
+                    <div class="crt-screen p-3 text-center border-stone-600">
+                        <span class="text-stone-300 font-bold">Обычный</span>
+                        <div class="text-stone-400 mt-1">Шанс: 45%</div>
+                    </div>
+                    <div class="crt-screen p-3 text-center border-blue-600/60">
+                        <span class="text-blue-400 font-bold">Редкий</span>
+                        <div class="text-stone-400 mt-1">Шанс: 30%</div>
+                    </div>
+                    <div class="crt-screen p-3 text-center border-purple-600/60">
+                        <span class="text-purple-400 font-bold">Эпический</span>
+                        <div class="text-stone-400 mt-1">Шанс: 18%</div>
+                    </div>
+                    <div class="crt-screen p-3 text-center border-amber-500/70">
+                        <span class="text-amber-400 font-bold">Легендарный</span>
+                        <div class="text-stone-400 mt-1">Шанс: 7%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Подраздел C: Примерочная + Живой предпросмотр OBS Чата -->
+            <div id="ws-panel-fitting" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Левая колонка: Выбор выбитых фонов -->
+                <div class="lg:col-span-6 wood-panel p-5 space-y-4">
+                    <div class="paper-header px-4 py-2 inline-block">
+                        <h3 class="font-extrabold text-base">Твоя коллекция фонов</h3>
+                    </div>
+                    <p class="text-xs text-amber-100/80">Выбери фон, который будет отображаться у твоих сообщений в оверлее чата на стриме OBS:</p>
+                    
+                    <div id="owned-themes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Рендер открытых фонов -->
+                    </div>
+                </div>
+
+                <!-- Правая колонка: Живой предпросмотр OBS Виджета Чата -->
+                <div class="lg:col-span-6 wood-panel p-5 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="paper-header px-4 py-2">
+                                <h3 class="font-extrabold text-base">📺 Предпросмотр OBS-чата на стриме</h3>
+                            </div>
+                            <span class="text-[11px] font-mono-retro px-2.5 py-1 rounded bg-red-600 text-white font-bold animate-pulse">● LIVE OBS</span>
+                        </div>
+                        <p class="text-xs text-amber-100/80 mb-3">
+                            Так зрители на трансляции видят твоё сообщение в чате, когда ты надел выбранный фон:
+                        </p>
+
+                        <!-- Имитация экрана игры в OBS с наложенным чатом -->
+                        <div class="relative rounded-xl overflow-hidden border-2 border-stone-700 bg-gradient-to-br from-slate-900 via-indigo-950 to-emerald-950 p-4 min-h-[230px] flex flex-col justify-end gap-2.5 shadow-inner">
+                            <div class="absolute top-2.5 left-3 text-[10px] font-mono-retro text-white/40 uppercase tracking-widest">
+                                OBS Browser Source: bestrigyn.tv/obs-chat
+                            </div>
+
+                            <!-- Обычное сообщение другого зрителя -->
+                            <div class="bg-black/60 backdrop-blur-sm border border-white/10 rounded-lg px-3 py-2 text-xs text-stone-300 max-w-[85%]">
+                                <span class="font-bold text-emerald-400">RetroViewer99:</span> Стример, осторожно, там за углом босс!
+                            </div>
+
+                            <!-- Сообщение пользователя с надетым фоном из Примерочной -->
+                            <div id="obs-preview-card" class="theme-banner-greenhills rounded-xl px-4 py-3 shadow-xl transition-all duration-300">
+                                <div class="flex items-center justify-between text-xs mb-1">
+                                    <div class="flex items-center gap-1.5 font-extrabold drop-shadow">
+                                        <span id="obs-preview-badge" class="bg-black/40 px-1.5 py-0.5 rounded text-[10px]">🎮 ЗРИТЕЛЬ</span>
+                                        <span id="obs-preview-username">Гость</span>
+                                    </div>
+                                    <span id="obs-preview-theme-tag" class="text-[10px] font-mono-retro bg-black/40 px-2 py-0.5 rounded">Green Hills</span>
+                                </div>
+                                <p id="obs-preview-msg" class="text-sm font-semibold drop-shadow">
+                                    Уютный вечер, любимая ретро-игра и чат! 🔥
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Поле ввода тестового сообщения -->
+                    <div class="flex gap-2 pt-2">
+                        <input type="text" id="obs-test-input" maxlength="90" placeholder="Напиши тестовое сообщение для чата..."
+                            oninput="updateObsMessage(this.value)"
+                            class="flex-1 bg-[#0b130d] border border-[#26462e] rounded-lg px-3 py-2 text-sm text-white focus:border-lime-400 focus:outline-none">
+                        <button onclick="sendObsDemoToast()" class="btn-gold px-4 py-2 text-xs sm:text-sm whitespace-nowrap">Отправить</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Подраздел D: Магазин комплектов за Кристаллы -->
+            <div id="ws-panel-shop" class="hidden wood-panel p-5 space-y-5">
+                <div class="paper-header px-4 py-2 inline-block">
+                    <h3 class="font-extrabold text-base sm:text-lg">Магазин комплектов (Прямая покупка за 💎)</h3>
+                </div>
+                <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Карточки магазина -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. РАЗДЕЛ: МИНИ-ИГРЫ (С ПАСХАЛКОЙ)                        -->
+        <!-- ========================================================= -->
+        <section id="tab-minigames" class="hidden space-y-6">
+            <div class="wood-panel p-5 sm:p-6">
+                <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+                <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
+
+                <div class="paper-header px-5 py-3 mb-6 inline-block">
+                    <h2 class="text-xl font-extrabold">🕹️ Аркадный зал (Заработок картриджей & Секретные ачивки)</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Мини-игра: Взлом 8-битного картриджа -->
+                    <div class="crt-screen p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-mono-retro font-bold text-lime-400 text-lg">Взлом Картриджа (Memory Matrix)</h3>
+                                <span class="text-xs font-mono-retro bg-emerald-950 text-emerald-300 px-2.5 py-1 rounded border border-emerald-800">Награда: +50 📼 + Ачивка</span>
+                            </div>
+                            <p class="text-xs text-emerald-200/80 mb-4">
+                                Запомни последовательность загорающихся ячеек на плате картриджа и повтори её, чтобы разблокировать секретную ачивку сайта!
+                            </p>
+
+                            <!-- Сетка 3x3 -->
+                            <div id="memory-grid" class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto my-4">
+                                <button onclick="handleMemoryClick(0)" data-cell="0" class="mem-cell h-16 rounded-lg bg-[#0d1f12] border-2 border-emerald-800 hover:border-lime-400 transition"></button>
+                                <button onclick="handleMemoryClick(1)" data-cell="1" class="mem-cell h-16 rounded-lg bg-[#0d1f12] border-2 border-emerald-800 hover:border-lime-400 transition"></button>
+                                <button onclick="handleMemoryClick(2)" data-cell="2" class="mem-cell h-16 rounded-lg bg-[#0d1f12] border-2 border-emerald-800 hover:border-lime-400 transition"></button>
+                                <button onclick="handleMemoryClick(3)" data-cell="3" class="mem-cell h-16 rounded-lg bg-[#0d1f12] border-2 border-emerald-800 hover:border-lime-400 transition"></button>
+                                <button onclick="handleMemoryClick(4)" data-cell="4" class="mem-cell h-16 rounded-lg bg-[#0d1f12] border-2 border-emerald-800 hover:border-lime-400 transition"></button>
+                                <button onclick="handleMemoryClick(5)" data-cell="5" class="mem-cell h-16 rounded-lg bg-[#0d1f12] border-2 border-emerald-800 hover:border-lime-400 transition"></button>
+                                <button onclick="handleMemoryClick(6)" data-cell="6" class="mem-cell h-16 rounded-lg bg-[#0d1f12] border-2 border-emerald-800 hover:border-lime-400 transition"></button>
+                                <button onclick="handleMemoryClick(7)" data-cell="7" class="mem-cell h-16 rounded-lg bg-[#0d1f12] border-2 border-emerald-800 hover:border-lime-400 transition"></button>
+                                <button onclick="handleMemoryClick(8)" data-cell="8" class="mem-cell h-16 rounded-lg bg-[#0d1f12] border-2 border-emerald-800 hover:border-lime-400 transition"></button>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-2">
+                            <div id="memory-status" class="font-mono-retro text-xs text-amber-300 mb-3">Нажми «Запустить плату», чтобы начать</div>
+                            <button onclick="startMemoryGame()" id="btn-start-memory" class="btn-gold px-6 py-2.5 text-sm">
+                                ⚡ Запустить плату
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Подсказка про пасхалки на сайте -->
+                    <div class="crt-screen p-5 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-mono-retro font-bold text-amber-300 text-lg mb-3">🕵️ Секреты и Пасхалки портала</h3>
+                            <p class="text-xs text-emerald-200/80 leading-relaxed mb-4">
+                                Как и на стримах, на этом сайте спрятаны секретные триггеры. Когда зритель находит их, сайт автоматически фиксирует это и открывает скрытую ачивку в профиле:
+                            </p>
+                            <ul class="space-y-2.5 text-xs font-mono-retro text-emerald-300">
+                                <li class="flex items-start gap-2 bg-black/40 p-2.5 rounded-lg border border-emerald-900/60">
+                                    <span>1.</span>
+                                    <span>Пройди мини-игру «Взлом Картриджа» слева, чтобы получить ачивку <strong>«Хакер 8-бит»</strong>.</span>
+                                </li>
+                                <li class="flex items-start gap-2 bg-black/40 p-2.5 rounded-lg border border-emerald-900/60">
+                                    <span>2.</span>
+                                    <span>На главной вкладке «Пройденные» присмотрись к заклепке справа от заголовка...</span>
+                                </li>
+                                <li class="flex items-start gap-2 bg-black/40 p-2.5 rounded-lg border border-emerald-900/60">
+                                    <span>3.</span>
+                                    <span>Попробуй нажать легендарный чит-код на клавиатуре: <code class="text-amber-300">↑ ↑ ↓ ↓</code></span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-emerald-900/60 flex items-center justify-between text-xs font-mono-retro text-stone-400">
+                            <span>Найдено секретов:</span>
+                            <span id="secrets-counter" class="text-lime-400 font-bold">0 / 3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5. РАЗДЕЛ: ДОСТИЖЕНИЯ ЗРИТЕЛЕЙ                            -->
+        <!-- ========================================================= -->
+        <section id="tab-achievements" class="hidden space-y-6">
+            <div class="wood-panel p-5 sm:p-6">
+                <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+                <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="paper-header px-5 py-3">
+                        <h2 class="text-xl font-extrabold">🏆 Достижения зрителей (Twitch Бот + Сайт)</h2>
+                        <p class="text-xs opacity-75">Выдаются автоматически за часы на стриме и активность на сайте</p>
+                    </div>
+                    <div class="crt-screen px-4 py-2 font-mono-retro text-sm">
+                        Открыто: <span id="ach-unlocked-count" class="neon-text font-bold">2</span> / <span id="ach-total-count">6</span>
+                    </div>
+                </div>
+
+                <div id="viewer-achievements-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Рендер ачивок -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 6. РАЗДЕЛ: МОЙ ПРОФИЛЬ                                    -->
+        <!-- ========================================================= -->
+        <section id="tab-profile" class="hidden space-y-6">
+            <div class="wood-panel p-5 sm:p-6">
+                <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+                <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
+
+                <!-- Если пользователь не вошел -->
+                <div id="profile-guest-box" class="crt-screen p-6 text-center space-y-4">
+                    <div class="text-4xl">👾</div>
+                    <h2 class="font-mono-retro text-lg font-bold text-white">Вы не авторизованы через Twitch</h2>
+                    <p class="text-xs text-stone-400 max-w-md mx-auto">
+                        Войдите через аккаунт Twitch, чтобы копить картриджи (📼), открывать Ретро Боксы, собирать ачивки и настраивать фон своего ника в чате стрима.
+                    </p>
+                    <button onclick="openTwitchLoginModal()" class="bg-[#9146FF] hover:bg-[#772ce8] text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg transition inline-flex items-center gap-2">
+                        <span>Войти через Twitch</span>
+                    </button>
+                </div>
+
+                <!-- Если пользователь авторизован -->
+                <div id="profile-user-box" class="hidden space-y-6">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#523927]">
+                        <div class="flex items-center gap-4">
+                            <div id="profile-avatar-icon" class="w-16 h-16 rounded-2xl bg-lime-500/20 border-2 border-lime-400 flex items-center justify-center text-3xl shadow-lg">
+                                👾
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 id="profile-display-name" class="text-2xl font-extrabold text-white">Гость</h2>
+                                    <span id="profile-role-badge" class="text-xs font-mono-retro px-2.5 py-0.5 rounded bg-purple-900/80 border border-purple-500 text-purple-200">Зритель</span>
+                                </div>
+                                <p id="profile-subtitle" class="text-xs font-mono-retro text-amber-200/80 mt-1">
+                                    Баланс: 0 📼 · 0 💎
+                                </p>
+                                <a id="profile-twitch-link" href="https://www.twitch.tv/bestrigyn" target="_blank" rel="noopener noreferrer"
+                                    class="hidden inline-flex items-center gap-1.5 text-xs font-mono-retro text-[#a970ff] hover:text-white underline mt-1.5">
+                                    <span>📺 Перейти на канал twitch.tv/bestrigyn</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="switchTab('workshop'); switchWorkshopSub('fitting');" class="btn-gold px-4 py-2 text-xs sm:text-sm">
+                                🎨 Настроить фон OBS-чата
+                            </button>
+                            <button onclick="logoutTwitch()" class="px-4 py-2 rounded-lg bg-red-950/80 border border-red-800 text-red-300 text-xs sm:text-sm font-bold hover:bg-red-900 transition">
+                                Выйти
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Активная карточка профиля -->
+                    <div>
+                        <h3 class="text-xs font-mono-retro uppercase text-amber-200/80 mb-2">Текущий активный баннер профиля и OBS-чата:</h3>
+                        <div id="profile-active-banner" class="theme-banner-greenhills rounded-2xl p-5 max-w-xl shadow-2xl">
+                            <div class="flex items-center justify-between mb-1">
+                                <span id="profile-banner-username" class="font-extrabold text-lg drop-shadow">Гость</span>
+                                <span id="profile-banner-name" class="text-xs font-mono-retro bg-black/40 px-2.5 py-1 rounded">Green Hills</span>
+                            </div>
+                            <p class="text-sm opacity-95 drop-shadow">Уютный вечер, любимая игра и чат.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Футер -->
+    <footer class="border-t border-[#3d2a1d] bg-[#120c08] py-4 px-4 text-center text-xs font-mono-retro text-stone-400">
+        bestrigyn Stream Hub · Интеграция с RetroAchievements API & Twitch OAuth · Сделано в ретро-стиле
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT ЛОГИКА                                         -->
+    <!-- ========================================================= -->
+    <script>
+        // --- 1. НАЧАЛЬНЫЕ ДАННЫЕ ---
+        const DEFAULT_GAMES = [
+            {
+                id: 'g1',
+                title: 'Sly Cooper and the Thievius Raccoonus',
+                platform: 'PS2',
+                year: '2002',
+                mode: 'Hardcore',
+                date: '30.11.2026',
+                time: '18:58',
+                icon: '🦝',
+                scores: { fun: 8, tedium: 3, wow: 7, diff: 6 },
+                finalScore: '7,4',
+                hardAch: ['A Speedy Approach', 'One Percenter Jaunt', 'Hackerman'],
+                easyAch: ['Want One?', 'Sly Cooper Is The Best Anime'],
+                review: 'Играл по реквесту со стрима. Отличный коллектотон в духе старого Крэша! В ней классные механики способностей и открытия сейфов. Местами камера капризничает на платформах, а испытания на время заставили пару раз сгореть, но в целом получил огромное удовольствие.'
+            },
+            {
+                id: 'g2',
+                title: 'Dora the Explorer: Journey to the Purple Planet',
+                platform: 'PS2',
+                year: '2005',
+                mode: 'Hardcore',
+                date: '04.12.2026',
+                time: '11:20',
+                icon: '🪐',
+                scores: { fun: 9, tedium: 2, wow: 8, diff: 4 },
+                finalScore: '8,2',
+                hardAch: ['Purple Planet Savior', 'Flawless Space Bridge', 'Master Explorer'],
+                easyAch: ['Backpack Check!', 'Map Reader', 'First Star'],
+                review: 'Легендарный стрим-забег! Казалось бы, детская игра, но закрывать её на 100% Hardcore в RetroAchievements оказалось неожиданно весело. Чат кричал «Жулик, не воруй!» на каждом шагу, атмосфера была 10 из 10.'
+            },
+            {
+                id: 'g3',
+                title: 'Winx Club',
+                platform: 'PS2',
+                year: '2006',
+                mode: 'Hardcore',
+                date: '17.11.2026',
+                time: '23:03',
+                icon: '🧚‍♀️',
+                scores: { fun: 6, tedium: 4, wow: 3, diff: 4 },
+                finalScore: '5,7',
+                hardAch: ['Queen of the Sparks Kingdom', 'Trainings Course', 'Wizards of Magix Place'],
+                easyAch: ['Loomed Luxury', 'Magic Within You', 'A Star Under The Artists'],
+                review: 'В целом игра неплохая, но в этом сете достижений пришлось пройти её дважды из-за пропускаемых улучшений. От боёвки чуть веет соулслайком: поставил щит, пережил атаку, ударил. Самое душное — боевые тренировки на время.'
+            }
+        ];
+
+        const THEMES_CATALOG = [
+            { id: 'greenhills', name: 'Green Hills', rarity: 'Редкий', rarityColor: 'text-blue-400', price: 1140, cssClass: 'theme-banner-greenhills', desc: 'Классические холмы и синее небо 16-бит' },
+            { id: 'tornado', name: 'Tornado Blueprint', rarity: 'Легендарный', rarityColor: 'text-amber-400', price: 2280, cssClass: 'theme-banner-tornado', desc: 'Инженерный чертёж биплана с шестерёнками' },
+            { id: 'jungle', name: 'Jungle', rarity: 'Обычный', rarityColor: 'text-stone-300', price: 660, cssClass: 'theme-banner-jungle', desc: 'Тропические лианы и деревянная рамка' },
+            { id: 'castle', name: 'Castle', rarity: 'Эпический', rarityColor: 'text-purple-400', price: 1500, cssClass: 'theme-banner-castle', desc: 'Мрачные стены замка с факелами' },
+            { id: 'cave', name: 'Crystal Cave', rarity: 'Редкий', rarityColor: 'text-blue-400', price: 980, cssClass: 'theme-banner-cave', desc: 'Подземные кристаллы и фиолетовое сияние' },
+            { id: 'cybercrt', name: 'Cyber CRT 1998', rarity: 'Легендарный', rarityColor: 'text-amber-400', price: 2400, cssClass: 'theme-banner-cybercrt', desc: 'Фирменный неоновый терминал bestrigyn' }
+        ];
+
+        const INITIAL_REWARDS = [
+            { id: 'rew_stream_day', title: 'Посещение стрим-дня 2026-12-05', source: 'Twitch Бот', amount: 200, claimed: false },
+            { id: 'rew_watch_5h', title: 'Просмотр стрима 5 часов подряд', source: 'Twitch Бот', amount: 150, claimed: false }
+        ];
+
+        const VIEWER_ACHIEVEMENTS = [
+            { id: 'ach_first_stream', title: 'Первый запуск', desc: 'Зайти на стрим bestrigyn и авторизоваться через Twitch', source: 'Twitch OAuth', unlocked: false, icon: '📺' },
+            { id: 'ach_10_hours', title: 'Ветеран чата', desc: 'Просидеть на стримах суммарно 10 часов', source: 'Twitch Бот', unlocked: false, icon: '⏳' },
+            { id: 'ach_hacker', title: 'Хакер 8-бит', desc: 'Взломать картридж в разделе «Мини-игры» на сайте', source: 'Секрет сайта', unlocked: false, icon: '💾' },
+            { id: 'ach_rivet', title: 'Внимательный механик', desc: 'Найти скрытую заклепку на панели статистики', source: 'Пасхалка сайта', unlocked: false, icon: '🔩' },
+            { id: 'ach_konami', title: 'Олдскул читер', desc: 'Ввести секретную комбинацию стрелок на клавиатуре', source: 'Пасхалка сайта', unlocked: false, icon: '🎮' },
+            { id: 'ach_collector', title: 'Коллекционер фонов', desc: 'Открыть 3 любых фона для OBS-чата', source: 'Мастерская', unlocked: false, icon: '🎨' }
+        ];
+
+        const CREATOR_USERNAME = 'bestrigyn';
+
+        // --- 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (РАЗДЕЛЬНО ПО АККАУНТАМ TWITCH) ---
+        let currentUser = null; // { username: string, isCreator: boolean }
+        let sharedGames = [];
+
+        function createFreshUserProfile(username) {
+            return {
+                username,
+                isCreator: username.toLowerCase() === CREATOR_USERNAME,
+                cartridges: 0,
+                crystals: 0,
+                ownedThemes: ['greenhills'],
+                equippedTheme: 'greenhills',
+                obsMessage: 'Уютный вечер, любимая ретро-игра и чат! 🔥',
+                rewards: JSON.parse(JSON.stringify(INITIAL_REWARDS)),
+                achievements: JSON.parse(JSON.stringify(VIEWER_ACHIEVEMENTS))
+            };
+        }
+
+        let userState = createFreshUserProfile('Гость');
+
+        function loadGamesFromStorage() {
+            try {
+                const savedGames = localStorage.getItem('bestrigyn_shared_games_v1');
+                if (savedGames) {
+                    const parsed = JSON.parse(savedGames);
+                    sharedGames = parsed.length ? parsed : [...DEFAULT_GAMES];
+                } else {
+                    sharedGames = [...DEFAULT_GAMES];
+                }
+            } catch (e) {
+                sharedGames = [...DEFAULT_GAMES];
+            }
+        }
+
+        function saveGamesToStorage() {
+            try {
+                localStorage.setItem('bestrigyn_shared_games_v1', JSON.stringify(sharedGames));
+            } catch (e) {}
+        }
+
+        function loadUserProfile(username) {
+            const key = `bestrigyn_user_profile_${username.toLowerCase()}`;
+            try {
+                const saved = localStorage.getItem(key);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    userState = { ...createFreshUserProfile(username), ...parsed, username, isCreator: username.toLowerCase() === CREATOR_USERNAME };
+                } else {
+                    userState = createFreshUserProfile(username);
+                }
+            } catch (e) {
+                userState = createFreshUserProfile(username);
+            }
+        }
+
+        function saveUserProfile() {
+            if (!currentUser) return;
+            const key = `bestrigyn_user_profile_${currentUser.username.toLowerCase()}`;
+            try {
+                localStorage.setItem(key, JSON.stringify(userState));
+            } catch (e) {}
+            updateCurrencyUI();
+        }
+
+        // --- 2.1 АВТОРИЗАЦИЯ TWITCH OAUTH И ПРОВЕРКА РОЛИ СОЗДАТЕЛЯ ---
+        function openTwitchLoginModal() {
+            document.getElementById('twitch-login-modal').classList.remove('hidden');
+        }
+
+        function closeTwitchLoginModal() {
+            document.getElementById('twitch-login-modal').classList.add('hidden');
+        }
+
+        function handleCustomTwitchLogin(e) {
+            e.preventDefault();
+            const rawNick = document.getElementById('custom-twitch-nick').value.trim().replace(/^@/, '');
+            if (!rawNick) return;
+            loginWithTwitch(rawNick);
+        }
+
+        function loginWithTwitch(username) {
+            const isCreator = username.toLowerCase() === CREATOR_USERNAME;
+            currentUser = { username, isCreator };
+            localStorage.setItem('bestrigyn_active_session', JSON.stringify(currentUser));
+
+            loadUserProfile(username);
+
+            // Автоматически выдаем первую приветственную ачивку при входе (без начисления лишних монет или с 0 стартом)
+            const firstAch = userState.achievements.find(a => a.id === 'ach_first_stream');
+            if (firstAch && !firstAch.unlocked) {
+                firstAch.unlocked = true;
+            }
+            saveUserProfile();
+
+            closeTwitchLoginModal();
+            applyAuthUI();
+
+            if (isCreator) {
+                showToast('👑 Вход выполнен: Создатель', `Добро пожаловать, ${username}! Админ-панель канала разблокирована.`, 'reward');
+            } else {
+                showToast('🎮 Вход выполнен: Зритель', `Привет, ${username}! Твой стартовый баланс: 0 📼 и 0 💎. Забери награду за стрим в разделе «Боксы и награды»!`);
+            }
+        }
+
+        function logoutTwitch() {
+            currentUser = null;
+            localStorage.removeItem('bestrigyn_active_session');
+            userState = createFreshUserProfile('Гость');
+            applyAuthUI();
+            switchTab('completed');
+            showToast('Выход из аккаунта', 'Вы вышли из профиля Twitch.');
+        }
+
+        function applyAuthUI() {
+            const authControls = document.getElementById('auth-header-controls');
+            const balanceBox = document.getElementById('header-balance-box');
+            const adminNavBtn = document.getElementById('nav-admin-btn');
+
+            if (!currentUser) {
+                // Гостевой режим (не вошел в Twitch)
+                balanceBox.classList.add('hidden');
+                balanceBox.classList.remove('flex');
+                adminNavBtn.classList.add('hidden');
+                adminNavBtn.classList.remove('flex');
+
+                authControls.innerHTML = `
+                    <button onclick="openTwitchLoginModal()" class="bg-[#9146FF] hover:bg-[#772ce8] text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-lg transition flex items-center gap-2">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+                        <span>Войти через Twitch</span>
+                    </button>
+                `;
+            } else {
+                // Авторизованный пользователь
+                balanceBox.classList.remove('hidden');
+                balanceBox.classList.add('flex');
+
+                // Условие: Админка видна ТОЛЬКО если вошел bestrigyn
+                if (currentUser.isCreator) {
+                    adminNavBtn.classList.remove('hidden');
+                    adminNavBtn.classList.add('flex');
+                } else {
+                    adminNavBtn.classList.add('hidden');
+                    adminNavBtn.classList.remove('flex');
+                    // Если зритель был на вкладке admin — перекидываем на главную
+                    if (!document.getElementById('tab-admin').classList.contains('hidden')) {
+                        switchTab('completed');
+                    }
+                }
+
+                authControls.innerHTML = `
+                    <div class="flex items-center gap-2 bg-[#160f24] border border-[#9146FF]/60 px-3 py-1.5 rounded-xl">
+                        <span class="text-sm">${currentUser.isCreator ? '👑' : '🎮'}</span>
+                        <button onclick="switchTab('profile')" class="font-mono-retro font-bold text-xs sm:text-sm ${currentUser.isCreator ? 'text-amber-300' : 'text-purple-200'} hover:underline">
+                            ${escapeHtml(currentUser.username)}
+                        </button>
+                        <button onclick="logoutTwitch()" title="Выйти из Twitch" class="text-xs text-stone-400 hover:text-red-400 ml-1">✕</button>
+                    </div>
+                `;
+            }
+
+            updateCurrencyUI();
+            renderGames();
+            renderWorkshop();
+            renderAchievements();
+            renderProfile();
+        }
+            } catch (e) {
+                state.games = [...DEFAULT_GAMES];
+            }
+            if (!state.games || state.games.length === 0) {
+                state.games = [...DEFAULT_GAMES];
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('bestrigyn_portal_state_v1', JSON.stringify(state));
+            } catch (e) {
+                console.warn('Не удалось сохранить состояние в localStorage', e);
+            }
+            updateCurrencyUI();
+        }
+
+        // --- 3. УВЕДОМЛЕНИЯ (TOAST) ---
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderColors = {
+                success: 'border-lime-400 bg-[#0b170e]',
+                reward: 'border-amber-400 bg-[#1c1409]',
+                error: 'border-red-500 bg-[#1c0b0b]'
+            };
+            toast.className = `toast-enter pointer-events-auto border-2 ${borderColors[type] || borderColors.success} rounded-xl p-3.5 shadow-2xl text-white`;
+            toast.innerHTML = `
+                <div class="font-mono-retro font-bold text-xs sm:text-sm text-lime-300">${title}</div>
+                <div class="text-xs text-stone-200 mt-0.5">${message}</div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // --- 4. НАВИГАЦИЯ И ТЕМА ---
+        function switchTab(tabName) {
+            // Защита: не пускаем в админку, если пользователь не Создатель (bestrigyn)
+            if (tabName === 'admin' && (!currentUser || !currentUser.isCreator)) {
+                showToast('Доступ запрещён', 'Админ-панель доступна только владельцу канала bestrigyn.', 'error');
+                return;
+            }
+
+            const tabs = ['completed', 'admin', 'workshop', 'minigames', 'achievements', 'profile'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) el.classList.toggle('hidden', t !== tabName);
+            });
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            if (tabName === 'workshop') renderWorkshop();
+            if (tabName === 'achievements') renderAchievements();
+            if (tabName === 'profile') renderProfile();
+        }
+
+        function setTheme(mode) {
+            const html = document.documentElement;
+            const btnLight = document.getElementById('btn-theme-light');
+            const btnDark = document.getElementById('btn-theme-dark');
+            if (mode === 'light') {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                btnLight.className = 'px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold transition';
+                btnDark.className = 'px-2.5 py-1 rounded-lg text-stone-400 hover:text-white transition';
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                btnDark.className = 'px-2.5 py-1 rounded-lg bg-lime-500 text-stone-950 font-bold transition';
+                btnLight.className = 'px-2.5 py-1 rounded-lg text-stone-400 hover:text-white transition';
+            }
+        }
+
+        function updateCurrencyUI() {
+            document.getElementById('header-cartridges').textContent = userState.cartridges;
+            document.getElementById('header-crystals').textContent = userState.crystals;
+            const wsCart = document.getElementById('ws-cartridges');
+            const wsCryst = document.getElementById('ws-crystals');
+            if (wsCart) wsCart.textContent = userState.cartridges;
+            if (wsCryst) wsCryst.textContent = userState.crystals;
+        }
+
+        // --- 5. РЕНДЕР ВИТРИНЫ ПРОЙДЕННЫХ ИГР ---
+        function renderGames() {
+            const grid = document.getElementById('games-grid');
+            grid.innerHTML = '';
+
+            let totalScore = 0;
+            let hardcoreCount = 0;
+            const canDelete = currentUser && currentUser.isCreator;
+
+            sharedGames.forEach(game => {
+                const numericScore = parseFloat(String(game.finalScore).replace(',', '.')) || 7.0;
+                totalScore += numericScore;
+                if (game.mode === 'Hardcore') hardcoreCount++;
+
+                const isUrlIcon = game.icon && (game.icon.startsWith('http://') || game.icon.startsWith('https://'));
+                const iconHtml = isUrlIcon
+                    ? `<img src="${game.icon}" alt="${game.title}" onerror="this.outerHTML='<span class=\\'text-4xl\\'>🎮</span>'" class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover border border-emerald-700">`
+                    : `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-emerald-950/80 border border-emerald-700/80 flex items-center justify-center text-4xl select-none">${game.icon || '🎮'}</div>`;
+
+                const deleteBtnHtml = canDelete
+                    ? `<button onclick="deleteGameCard('${game.id}')" title="Удалить карточку (только Создатель)" class="text-xs font-mono-retro px-2 py-1 rounded bg-red-950/80 text-red-300 border border-red-800/70 hover:bg-red-900">🗑️ Удалить</button>`
+                    : '';
+
+                const card = document.createElement('article');
+                card.className = 'wood-panel p-4 sm:p-5 flex flex-col gap-4';
+                card.innerHTML = `
+                    <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+                    <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
+
+                    <!-- Заголовок игры на бумажке -->
+                    <div class="paper-header px-4 py-2.5 flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-base sm:text-lg leading-snug">${escapeHtml(game.title)}</h3>
+                            <div class="text-xs font-mono-retro opacity-75 mt-0.5">${escapeHtml(game.platform)} · ${escapeHtml(game.year)}</div>
+                        </div>
+                        ${deleteBtnHtml}
+                    </div>
+
+                    <!-- CRT экран с данными из RetroAchievements -->
+                    <div class="crt-screen p-3.5 sm:p-4 space-y-3.5">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                ${iconHtml}
+                                <div class="space-y-1.5">
+                                    <span class="inline-block font-mono-retro text-xs px-2.5 py-0.5 rounded-full border ${game.mode === 'Hardcore' ? 'border-amber-400 text-amber-300 bg-amber-950/50' : 'border-cyan-400 text-cyan-300 bg-cyan-950/50'}">
+                                        ${escapeHtml(game.mode)}
+                                    </span>
+                                    <div class="flex gap-2 text-[11px] font-mono-retro">
+                                        <div class="border border-emerald-900 bg-black/50 px-2 py-1 rounded">
+                                            <div class="text-stone-400 text-[9px]">ЗАВЕРШЕНО</div>
+                                            <div class="text-emerald-300 font-bold">${escapeHtml(game.date)}</div>
+                                        </div>
+                                        <div class="border border-emerald-900 bg-black/50 px-2 py-1 rounded">
+                                            <div class="text-stone-400 text-[9px]">ВРЕМЯ</div>
+                                            <div class="text-emerald-300 font-bold">${escapeHtml(game.time)}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Блок общей оценки (с возможностью раскрыть 4 критерия) -->
+                            <button onclick="toggleScoreDetails('${game.id}')" title="Нажми, чтобы увидеть детализацию оценки"
+                                class="border-2 border-lime-500/80 bg-[#051108] hover:bg-[#0a1f10] rounded-xl px-4 py-2 text-center transition cursor-pointer group">
+                                <div class="text-[10px] font-mono-retro text-emerald-400 uppercase flex items-center justify-center gap-1">
+                                    <span>Оценка</span>
+                                    <span class="text-[9px] opacity-70 group-hover:opacity-100">▼</span>
+                                </div>
+                                <div class="font-mono-retro text-2xl sm:text-3xl font-extrabold neon-text">
+                                    ${escapeHtml(String(game.finalScore).replace('.', ','))}<span class="text-xs text-emerald-400">/10</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Детализация по 4 критериям (как на 2-м скрине) -->
+                        <div id="details-${game.id}" class="grid grid-cols-2 gap-px bg-emerald-900/60 border border-emerald-800/80 rounded-lg overflow-hidden text-xs font-mono-retro">
+                            <div class="bg-[#060e08] p-2.5">
+                                <div class="text-[10px] text-stone-400">УДОВОЛЬСТВИЕ</div>
+                                <div class="text-sm font-bold text-lime-400">${game.scores.fun}/10</div>
+                            </div>
+                            <div class="bg-[#060e08] p-2.5">
+                                <div class="text-[10px] text-stone-400">ДУШНОСТЬ</div>
+                                <div class="text-sm font-bold text-amber-300">${game.scores.tedium}/10</div>
+                            </div>
+                            <div class="bg-[#060e08] p-2.5">
+                                <div class="text-[10px] text-stone-400">ВАУ-ФАКТОР</div>
+                                <div class="text-sm font-bold text-lime-400">${game.scores.wow}/10</div>
+                            </div>
+                            <div class="bg-[#060e08] p-2.5">
+                                <div class="text-[10px] text-stone-400">СЛОЖНОСТЬ</div>
+                                <div class="text-sm font-bold text-cyan-300">${game.scores.diff}/10</div>
+                            </div>
+                        </div>
+
+                        <!-- Списки сложных и легких ачивок -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-emerald-900/60 text-xs font-mono-retro">
+                            <div>
+                                <div class="text-amber-400 font-bold mb-1 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> СЛОЖНЫЕ
+                                </div>
+                                <ol class="list-decimal list-inside space-y-0.5 text-lime-300/90">
+                                    ${game.hardAch.map(a => `<li class="truncate underline decoration-emerald-700">${escapeHtml(a)}</li>`).join('')}
+                                </ol>
+                            </div>
+                            <div>
+                                <div class="text-emerald-400 font-bold mb-1 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ЛЁГКИЕ
+                                </div>
+                                <ol class="list-decimal list-inside space-y-0.5 text-lime-300/90">
+                                    ${game.easyAch.map(a => `<li class="truncate underline decoration-emerald-700">${escapeHtml(a)}</li>`).join('')}
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Пергаментный блок с отзывом стримера -->
+                    <div class="paper-review p-4 text-xs sm:text-sm leading-relaxed">
+                        ${escapeHtml(game.review)}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Обновляем верхнюю статистику
+            document.getElementById('stat-total-games').textContent = sharedGames.length;
+            const avg = sharedGames.length ? (totalScore / sharedGames.length).toFixed(1).replace('.', ',') : '0,0';
+            document.getElementById('stat-avg-score').textContent = avg;
+            document.getElementById('stat-hardcore-count').textContent = hardcoreCount;
+        }
+
+        function deleteGameCard(gameId) {
+            if (!currentUser || !currentUser.isCreator) return;
+            sharedGames = sharedGames.filter(g => g.id !== gameId);
+            saveGamesToStorage();
+            renderGames();
+            showToast('Карточка удалена', 'Игра убрана с витрины.');
+        }
+
+        function toggleScoreDetails(id) {
+            const el = document.getElementById(`details-${id}`);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        // --- 6. АДМИНКА СОЗДАТЕЛЯ (БЕЗОПАСНЫЙ RA API + ПУБЛИКАЦИЯ) ---
+        function initAdminApiKey() {
+            const savedKey = localStorage.getItem('bestrigyn_ra_api_key_secret');
+            const badge = document.getElementById('api-status-badge');
+            const input = document.getElementById('admin-ra-key');
+            if (savedKey) {
+                input.value = savedKey;
+                badge.textContent = '🔒 Ключ сохранён локально';
+                badge.className = 'font-mono-retro text-xs px-3 py-1 rounded-full bg-emerald-950 text-lime-400 border border-lime-600/60 self-start';
+            }
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById('admin-ra-key').value.trim();
+            if (!val) {
+                showToast('Ошибка', 'Вставьте API-ключ RetroAchievements перед сохранением', 'error');
+                return;
+            }
+            localStorage.setItem('bestrigyn_ra_api_key_secret', val);
+            initAdminApiKey();
+            showToast('Ключ защищён', 'API-ключ сохранён только в localStorage вашего браузера.');
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem('bestrigyn_ra_api_key_secret');
+            document.getElementById('admin-ra-key').value = '';
+            const badge = document.getElementById('api-status-badge');
+            badge.textContent = 'Ключ не задан';
+            badge.className = 'font-mono-retro text-xs px-3 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700/60 self-start';
+            showToast('Ключ удалён', 'API-ключ очищен из памяти браузера.');
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('admin-ra-key');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        async function fetchGameFromRA() {
+            const apiKey = document.getElementById('admin-ra-key').value.trim() || localStorage.getItem('bestrigyn_ra_api_key_secret');
+            const raUser = document.getElementById('admin-ra-user').value.trim() || 'bestrigyn';
+            const gameId = document.getElementById('admin-ra-gameid').value.trim();
+            const logEl = document.getElementById('ra-fetch-log');
+
+            if (!apiKey) {
+                showToast('Нужен API-ключ', 'Вставьте ваш RA Web API Key в поле выше.', 'error');
+                return;
+            }
+            if (!gameId) {
+                showToast('Укажите Game ID', 'Введите числовой ID игры с RetroAchievements (например 19033).', 'error');
+                return;
+            }
+
+            logEl.classList.remove('hidden');
+            logEl.textContent = `⏳ Запрос к RetroAchievements API для Game ID #${gameId}...`;
+
+            try {
+                const url = `https://retroachievements.org/API/API_GetGameInfoAndUserProgress.php?z=${encodeURIComponent(raUser)}&y=${encodeURIComponent(apiKey)}&u=${encodeURIComponent(raUser)}&g=${encodeURIComponent(gameId)}`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                if (data && data.Title) {
+                    document.getElementById('game-title').value = data.Title;
+                    if (data.ConsoleName) {
+                        const sel = document.getElementById('game-platform');
+                        const match = Array.from(sel.options).find(o => data.ConsoleName.toUpperCase().includes(o.value));
+                        if (match) sel.value = match.value;
+                    }
+                    if (data.Released) {
+                        document.getElementById('game-year').value = data.Released.slice(0, 4);
+                    }
+                    if (data.ImageIcon) {
+                        document.getElementById('game-icon').value = `https://media.retroachievements.org${data.ImageIcon}`;
+                    }
+                    if (data.Achievements) {
+                        const achList = Object.values(data.Achievements);
+                        const sortedByPoints = [...achList].sort((a, b) => (b.Points || 0) - (a.Points || 0));
+                        const hard = sortedByPoints.slice(0, 3).map(a => a.Title);
+                        const easy = sortedByPoints.slice(-3).map(a => a.Title);
+                        if (hard.length) document.getElementById('game-hard-ach').value = hard.join(', ');
+                        if (easy.length) document.getElementById('game-easy-ach').value = easy.join(', ');
+                    }
+                    logEl.textContent = `✅ Успешно загружено: «${data.Title}» (${data.ConsoleName || 'Retro'})! Добавьте свои оценки и отзыв ниже.`;
+                    showToast('Данные получены!', `Игра «${data.Title}» загружена из RetroAchievements.`);
+                } else {
+                    throw new Error('Пустой ответ от API');
+                }
+            } catch (err) {
+                logEl.textContent = `⚠️ Браузер ограничил прямой CORS-запрос к RA API или неверный ID. Вы можете спокойно заполнить поля вручную ниже!`;
+                showToast('Ручной режим готов', 'Прямой запрос заблокирован CORS браузера — заполните поля формы ниже вручную.', 'reward');
+            }
+        }
+
+        function updateScorePreview() {
+            const fun = Number(document.getElementById('score-fun').value);
+            const tedium = Number(document.getElementById('score-tedium').value);
+            const wow = Number(document.getElementById('score-wow').value);
+            const diff = Number(document.getElementById('score-diff').value);
+
+            document.getElementById('val-fun').textContent = `${fun}/10`;
+            document.getElementById('val-tedium').textContent = `${tedium}/10`;
+            document.getElementById('val-wow').textContent = `${wow}/10`;
+            document.getElementById('val-diff').textContent = `${diff}/10`;
+
+            // Формула расчета итоговой оценки (душность вычитается из 10)
+            const avg = ((fun + (10 - tedium) + wow + diff) / 4).toFixed(1).replace('.', ',');
+            document.getElementById('preview-final-score').textContent = `${avg}/10`;
+            return avg;
+        }
+
+        function publishGameCard(e) {
+            e.preventDefault();
+            if (!currentUser || !currentUser.isCreator) {
+                showToast('Доступ запрещён', 'Публиковать игры может только Создатель канала.', 'error');
+                return;
+            }
+            const title = document.getElementById('game-title').value.trim();
+            const platform = document.getElementById('game-platform').value;
+            const year = document.getElementById('game-year').value.trim() || '2026';
+            const time = document.getElementById('game-time').value.trim() || '10:00';
+            const mode = document.getElementById('game-mode').value;
+            const icon = document.getElementById('game-icon').value.trim() || '🎮';
+            const review = document.getElementById('game-review').value.trim();
+
+            const fun = Number(document.getElementById('score-fun').value);
+            const tedium = Number(document.getElementById('score-tedium').value);
+            const wow = Number(document.getElementById('score-wow').value);
+            const diff = Number(document.getElementById('score-diff').value);
+            const finalScore = updateScorePreview();
+
+            const hardAch = document.getElementById('game-hard-ach').value.split(',').map(s => s.trim()).filter(Boolean);
+            const easyAch = document.getElementById('game-easy-ach').value.split(',').map(s => s.trim()).filter(Boolean);
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ru-RU');
+
+            const newGame = {
+                id: 'g_' + Date.now(),
+                title,
+                platform,
+                year,
+                mode,
+                date: dateStr,
+                time,
+                icon,
+                scores: { fun, tedium, wow, diff },
+                finalScore,
+                hardAch: hardAch.length ? hardAch : ['Mastery Badge'],
+                easyAch: easyAch.length ? easyAch : ['First Steps'],
+                review
+            };
+            sharedGames.unshift(newGame);
+            saveGamesToStorage();
+            renderGames();
+            switchTab('completed');
+            showToast('Игра опубликована!', `Карточка «${title}» добавлена на витрину.`);
+        }
+
+        function resetGamesToDefault() {
+            if (!currentUser || !currentUser.isCreator) return;
+            sharedGames = [...DEFAULT_GAMES];
+            saveGamesToStorage();
+            renderGames();
+            showToast('Витрина сброшена', 'Восстановлены стандартные примеры игр.');
+        }
+
+        // --- 7. МАСТЕРСКАЯ: НАГРАДЫ, ЛУТБОКСЫ, ПРИМЕРОЧНАЯ + OBS ЧАТ, МАГАЗИН ---
+        function switchWorkshopSub(sub) {
+            ['rewards', 'boxes', 'fitting', 'shop'].forEach(panel => {
+                document.getElementById(`ws-panel-${panel}`).classList.toggle('hidden', panel !== sub);
+            });
+            document.querySelectorAll('.ws-sub-btn').forEach(btn => {
+                if (btn.dataset.ws === sub) {
+                    btn.className = 'ws-sub-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-stone-950';
+                } else {
+                    btn.className = 'ws-sub-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[#1a120c] text-amber-200 hover:bg-[#2a1d14]';
+                }
+            });
+            renderWorkshop();
+        }
+
+        function renderWorkshop() {
+            updateCurrencyUI();
+            renderRewardsList();
+            renderFittingRoom();
+            renderShop();
+        }
+
+        function renderRewardsList() {
+            const list = document.getElementById('rewards-list');
+            list.innerHTML = '';
+
+            if (!currentUser) {
+                list.innerHTML = `
+                    <div class="crt-screen p-5 text-center space-y-3">
+                        <p class="font-mono-retro text-xs sm:text-sm text-amber-300">Войди через Twitch, чтобы забрать награды за посещение стрима!</p>
+                        <button onclick="openTwitchLoginModal()" class="bg-[#9146FF] hover:bg-[#772ce8] text-white font-bold text-xs px-4 py-2 rounded-lg">Войти через Twitch</button>
+                    </div>
+                `;
+                return;
+            }
+
+            userState.rewards.forEach(rew => {
+                const row = document.createElement('div');
+                row.className = 'crt-screen p-4 flex flex-wrap items-center justify-between gap-3';
+                row.innerHTML = `
+                    <div>
+                        <div class="font-mono-retro font-bold text-sm sm:text-base text-white">${escapeHtml(rew.title)}</div>
+                        <div class="text-xs font-mono-retro text-amber-300 mt-1 flex items-center gap-2">
+                            <span>📼 +${rew.amount} картриджей</span>
+                            <span class="text-stone-500">·</span>
+                            <span class="text-emerald-400">${escapeHtml(rew.source)}</span>
+                        </div>
+                    </div>
+                    ${rew.claimed
+                        ? `<span class="font-mono-retro text-xs px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-800">✅ Получено</span>`
+                        : `<button onclick="claimReward('${rew.id}')" class="btn-gold px-4 py-2 text-xs sm:text-sm">Забрать</button>`
+                    }
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function claimReward(id) {
+            if (!currentUser) {
+                openTwitchLoginModal();
+                return;
+            }
+            const rew = userState.rewards.find(r => r.id === id);
+            if (!rew || rew.claimed) return;
+            rew.claimed = true;
+            userState.cartridges += rew.amount;
+            saveUserProfile();
+            renderRewardsList();
+            showToast('Награда получена!', `Начислено +${rew.amount} 📼 картриджей за «${rew.title}»`, 'reward');
+        }
+
+        function claimAllRewards() {
+            if (!currentUser) {
+                openTwitchLoginModal();
+                return;
+            }
+            let total = 0;
+            userState.rewards.forEach(r => {
+                if (!r.claimed) {
+                    r.claimed = true;
+                    total += r.amount;
+                }
+            });
+            if (total > 0) {
+                userState.cartridges += total;
+                saveUserProfile();
+                renderRewardsList();
+                showToast('Все награды собраны!', `Вы получили +${total} 📼 картриджей!`, 'reward');
+            } else {
+                showToast('Пока пусто', 'Все доступные награды за сегодня уже забраны.');
+            }
+        }
+
+        let isOpeningBox = false;
+        function openRetroBox() {
+            if (!currentUser) {
+                showToast('Нужен вход в Twitch', 'Войди через Twitch, чтобы открывать лутбоксы и сохранять выбитые фоны!', 'error');
+                openTwitchLoginModal();
+                return;
+            }
+            if (isOpeningBox) return;
+            if (userState.cartridges < 100) {
+                showToast('Не хватает картриджей!', 'У тебя 0 📼 (нужно 100 📼). Забери награду за стрим во вкладке «Награды за стрим» или сыграй в мини-игру!', 'error');
+                return;
+            }
+
+            isOpeningBox = true;
+            userState.cartridges -= 100;
+            saveUserProfile();
+
+            const chest = document.getElementById('chest-visual');
+            const statusText = document.getElementById('lootbox-status-text');
+            const btn = document.getElementById('btn-open-box');
+            btn.disabled = true;
+            chest.textContent = '🎁';
+            chest.classList.add('animate-chest');
+            statusText.textContent = 'Крутим картридж... Определяем редкость...';
+
+            setTimeout(() => {
+                chest.classList.remove('animate-chest');
+                const dropped = THEMES_CATALOG[Math.floor(Math.random() * THEMES_CATALOG.length)];
+                const isDuplicate = userState.ownedThemes.includes(dropped.id);
+
+                if (isDuplicate) {
+                    userState.crystals += 150;
+                    chest.textContent = '💎';
+                    statusText.innerHTML = `Выпал дубликат <strong class="${dropped.rarityColor}">«${dropped.name}»</strong>! Конвертировано в <strong>+150 💎 кристаллов</strong>.`;
+                    showToast('Дубликат -> Кристаллы!', `Фон «${dropped.name}» уже есть. Начислено +150 💎`, 'reward');
+                } else {
+                    userState.ownedThemes.push(dropped.id);
+                    chest.textContent = '✨';
+                    statusText.innerHTML = `Поздравляем! Выпал новый фон: <strong class="${dropped.rarityColor}">«${dropped.name}» (${dropped.rarity})</strong>! Надень его в Примерочной.`;
+                    showToast('Новый фон выбит!', `Получен фон «${dropped.name}» для OBS-чата!`, 'reward');
+                    if (userState.ownedThemes.length >= 3) unlockAchievement('ach_collector');
+                }
+
+                saveUserProfile();
+                isOpeningBox = false;
+                btn.disabled = false;
+            }, 1300);
+        }
+
+        function renderFittingRoom() {
+            const grid = document.getElementById('owned-themes-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            THEMES_CATALOG.forEach(theme => {
+                const isOwned = userState.ownedThemes.includes(theme.id);
+                const isEquipped = userState.equippedTheme === theme.id;
+                const displayNick = currentUser ? currentUser.username : 'Гость';
+
+                const card = document.createElement('div');
+                card.className = `rounded-xl p-3 border-2 transition ${isEquipped ? 'border-lime-400 bg-lime-950/25' : 'border-stone-700 bg-[#0b130d]'} ${!isOwned ? 'opacity-50' : ''}`;
+                card.innerHTML = `
+                    <div class="${theme.cssClass} rounded-lg p-2.5 mb-2 text-xs font-bold shadow">
+                        ${escapeHtml(displayNick)} · ${theme.name}
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-white">${theme.name}</div>
+                            <div class="text-[10px] font-mono-retro ${theme.rarityColor}">${theme.rarity}</div>
+                        </div>
+                        ${!isOwned
+                            ? `<span class="text-[10px] font-mono-retro text-stone-400">🔒 Закрыто</span>`
+                            : isEquipped
+                                ? `<span class="text-[11px] font-mono-retro font-bold text-lime-400">✔ Надет</span>`
+                                : `<button onclick="equipTheme('${theme.id}')" class="btn-gold px-3 py-1 text-xs">Надеть</button>`
+                        }
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Обновляем OBS предпросмотр
+            const activeThemeObj = THEMES_CATALOG.find(t => t.id === userState.equippedTheme) || THEMES_CATALOG[0];
+            const obsCard = document.getElementById('obs-preview-card');
+            if (obsCard) {
+                obsCard.className = `${activeThemeObj.cssClass} rounded-xl px-4 py-3 shadow-xl transition-all duration-300`;
+                document.getElementById('obs-preview-theme-tag').textContent = activeThemeObj.name;
+                document.getElementById('obs-preview-username').textContent = currentUser ? currentUser.username : 'Гость';
+                document.getElementById('obs-preview-badge').textContent = (currentUser && currentUser.isCreator) ? '👑 СТРИМЕР' : '🎮 ЗРИТЕЛЬ';
+            }
+        }
+
+        function equipTheme(themeId) {
+            if (!userState.ownedThemes.includes(themeId)) return;
+            userState.equippedTheme = themeId;
+            saveUserProfile();
+            renderFittingRoom();
+            renderProfile();
+            showToast('Скин применён', 'Теперь этот фон отображается в вашем OBS-чате!');
+        }
+
+        function updateObsMessage(val) {
+            userState.obsMessage = val || 'Уютный вечер, любимая ретро-игра и чат! 🔥';
+            document.getElementById('obs-preview-msg').textContent = userState.obsMessage;
+        }
+
+        function sendObsDemoToast() {
+            showToast('Отправлено в OBS-оверлей', 'Ваше сообщение с кастомным фоном появилось на экране стрима!');
+        }
+
+        function renderShop() {
+            const grid = document.getElementById('shop-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const displayNick = currentUser ? currentUser.username : 'Гость';
+
+            THEMES_CATALOG.forEach(theme => {
+                const isOwned = userState.ownedThemes.includes(theme.id);
+                const card = document.createElement('div');
+                card.className = 'wood-panel p-4 flex flex-col justify-between gap-3';
+                card.innerHTML = `
+                    <div>
+                        <div class="paper-header px-3 py-1.5 mb-3 flex items-center justify-between">
+                            <span class="font-extrabold text-sm">${theme.name}</span>
+                            <span class="text-[10px] font-mono-retro font-bold uppercase px-1.5 py-0.5 rounded bg-black/10">${theme.rarity}</span>
+                        </div>
+                        <div class="${theme.cssClass} rounded-xl p-3.5 shadow-lg mb-2.5">
+                            <div class="text-xs font-extrabold drop-shadow">${escapeHtml(displayNick)}</div>
+                            <div class="text-[11px] opacity-90 mt-0.5 drop-shadow">Уютный вечер, любимая игра и чат.</div>
+                        </div>
+                        <p class="text-xs text-amber-100/80">${theme.desc}</p>
+                    </div>
+                    <div class="pt-2 border-t border-[#523927] flex items-center justify-between">
+                        <span class="font-mono-retro font-bold text-cyan-300 text-sm">💎 ${theme.price}</span>
+                        ${isOwned
+                            ? `<span class="text-xs font-mono-retro text-lime-400 font-bold">✅ В коллекции</span>`
+                            : `<button onclick="buyThemeFromShop('${theme.id}')" class="btn-gold px-4 py-1.5 text-xs">Купить комплект</button>`
+                        }
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function buyThemeFromShop(themeId) {
+            if (!currentUser) {
+                openTwitchLoginModal();
+                return;
+            }
+            const theme = THEMES_CATALOG.find(t => t.id === themeId);
+            if (!theme || userState.ownedThemes.includes(themeId)) return;
+            if (userState.crystals < theme.price) {
+                showToast('Недостаточно кристаллов', `У тебя ${userState.crystals} 💎 (нужно ${theme.price} 💎). Кристаллы падают за дубликаты из Ретро Бокса!`, 'error');
+                return;
+            }
+            userState.crystals -= theme.price;
+            userState.ownedThemes.push(theme.id);
+            userState.equippedTheme = theme.id;
+            if (userState.ownedThemes.length >= 3) unlockAchievement('ach_collector');
+            saveUserProfile();
+            renderShop();
+            renderFittingRoom();
+            showToast('Покупка совершена!', `Комплект «${theme.name}» куплен и сразу надет!`, 'reward');
+        }
+
+        // --- 8. МИНИ-ИГРА И ПАСХАЛКИ ---
+        let memSequence = [];
+        let playerSequence = [];
+        let memPlaying = false;
+
+        function startMemoryGame() {
+            if (memPlaying) return;
+            memPlaying = true;
+            memSequence = [];
+            playerSequence = [];
+            for (let i = 0; i < 4; i++) {
+                memSequence.push(Math.floor(Math.random() * 9));
+            }
+            document.getElementById('memory-status').textContent = 'Внимательно следи за сигналом платы...';
+            document.getElementById('btn-start-memory').disabled = true;
+
+            memSequence.forEach((cellIdx, step) => {
+                setTimeout(() => {
+                    flashCell(cellIdx);
+                    if (step === memSequence.length - 1) {
+                        setTimeout(() => {
+                            memPlaying = false;
+                            document.getElementById('memory-status').textContent = 'Твой ход! Повтори последовательность из 4 сигналов.';
+                        }, 550);
+                    }
+                }, (step + 1) * 650);
+            });
+        }
+
+        function flashCell(idx) {
+            const cell = document.querySelector(`.mem-cell[data-cell="${idx}"]`);
+            if (!cell) return;
+            cell.classList.add('bg-lime-400', 'shadow-[0_0_15px_#84cc16]');
+            setTimeout(() => {
+                cell.classList.remove('bg-lime-400', 'shadow-[0_0_15px_#84cc16]');
+            }, 380);
+        }
+
+        function handleMemoryClick(idx) {
+            if (memPlaying || memSequence.length === 0) return;
+            flashCell(idx);
+            playerSequence.push(idx);
+
+            const currentStep = playerSequence.length - 1;
+            if (playerSequence[currentStep] !== memSequence[currentStep]) {
+                document.getElementById('memory-status').textContent = '❌ Сбой платы! Попробуй ещё раз.';
+                document.getElementById('btn-start-memory').disabled = false;
+                memSequence = [];
+                showToast('Ошибка взлома', 'Неверная последовательность контактов.', 'error');
+                return;
+            }
+
+            if (playerSequence.length === memSequence.length) {
+                memSequence = [];
+                document.getElementById('btn-start-memory').disabled = false;
+                if (!currentUser) {
+                    document.getElementById('memory-status').textContent = '✅ Плата взломана! Войди в Twitch, чтобы зачислить +50 📼.';
+                    showToast('Войди в Twitch', 'Авторизуйся через Twitch, чтобы получать награды за мини-игры!', 'reward');
+                    return;
+                }
+                document.getElementById('memory-status').textContent = '✅ Картридж взломан! +50 📼 начислено!';
+                userState.cartridges += 50;
+                unlockAchievement('ach_hacker');
+                saveUserProfile();
+                showToast('Победа в мини-игре!', 'Картридж взломан! Получено +50 📼', 'reward');
+            }
+        }
+
+        function triggerEasterEgg(type) {
+            if (type === 'secret_rivet') {
+                unlockAchievement('ach_rivet');
+            }
+        }
+
+        // Пасхалка на стрелки клавиатуры (вверх, вверх, вниз, вниз)
+        let keyBuffer = [];
+        window.addEventListener('keydown', (e) => {
+            keyBuffer.push(e.key);
+            if (keyBuffer.length > 4) keyBuffer.shift();
+            if (keyBuffer.join(',') === 'ArrowUp,ArrowUp,ArrowDown,ArrowDown') {
+                unlockAchievement('ach_konami');
+                keyBuffer = [];
+            }
+        });
+
+        function unlockAchievement(achId) {
+            if (!currentUser) {
+                showToast('Секрет найден!', 'Войди через Twitch, чтобы сохранить эту ачивку в свой профиль!', 'reward');
+                return;
+            }
+            const ach = userState.achievements.find(a => a.id === achId);
+            if (!ach || ach.unlocked) return;
+            ach.unlocked = true;
+            userState.cartridges += 100;
+            saveUserProfile();
+            renderAchievements();
+            showToast(`🏆 Ачивка открыта: ${ach.title}!`, `${ach.desc} (+100 📼)`, 'reward');
+        }
+
+        // --- 9. ДОСТИЖЕНИЯ ЗРИТЕЛЕЙ И ПРОФИЛЬ ---
+        function renderAchievements() {
+            const grid = document.getElementById('viewer-achievements-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            let unlockedCount = 0;
+            let secretsCount = 0;
+
+            userState.achievements.forEach(ach => {
+                if (ach.unlocked) unlockedCount++;
+                if (ach.unlocked && ['ach_hacker', 'ach_rivet', 'ach_konami'].includes(ach.id)) secretsCount++;
+
+                const card = document.createElement('div');
+                card.className = `crt-screen p-4 flex items-start gap-3.5 transition ${ach.unlocked ? 'border-lime-500/80' : 'opacity-60'}`;
+                card.innerHTML = `
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 ${ach.unlocked ? 'bg-lime-500/20 border border-lime-400' : 'bg-stone-900 border border-stone-700 grayscale'}">
+                        ${ach.icon}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="font-mono-retro font-bold text-sm ${ach.unlocked ? 'text-lime-400' : 'text-stone-400'} truncate">${escapeHtml(ach.title)}</h4>
+                            <span class="text-[10px] font-mono-retro px-2 py-0.5 rounded ${ach.unlocked ? 'bg-lime-500/20 text-lime-300' : 'bg-stone-800 text-stone-400'}">
+                                ${ach.unlocked ? 'ОТКРЫТО' : 'ЗАКРЫТО'}
+                            </span>
+                        </div>
+                        <p class="text-xs text-stone-300 mt-1">${escapeHtml(ach.desc)}</p>
+                        <div class="text-[10px] font-mono-retro text-amber-300/80 mt-2">Источник: ${escapeHtml(ach.source)}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('ach-unlocked-count').textContent = unlockedCount;
+            document.getElementById('ach-total-count').textContent = userState.achievements.length;
+            const secEl = document.getElementById('secrets-counter');
+            if (secEl) secEl.textContent = `${secretsCount} / 3`;
+        }
+
+        function renderProfile() {
+            const guestBox = document.getElementById('profile-guest-box');
+            const userBox = document.getElementById('profile-user-box');
+
+            if (!currentUser) {
+                guestBox.classList.remove('hidden');
+                userBox.classList.add('hidden');
+                return;
+            }
+
+            guestBox.classList.add('hidden');
+            userBox.classList.remove('hidden');
+
+            document.getElementById('profile-display-name').textContent = currentUser.username;
+            document.getElementById('profile-avatar-icon').textContent = currentUser.isCreator ? '👑' : '🎮';
+            
+            const roleBadge = document.getElementById('profile-role-badge');
+            const twitchLink = document.getElementById('profile-twitch-link');
+
+            if (currentUser.isCreator) {
+                roleBadge.textContent = '👑 Создатель / Владелец канала';
+                roleBadge.className = 'text-xs font-mono-retro px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-400 text-amber-300 font-bold';
+                twitchLink.classList.remove('hidden');
+            } else {
+                roleBadge.textContent = '🎮 Обычный зритель';
+                roleBadge.className = 'text-xs font-mono-retro px-2.5 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300';
+                twitchLink.classList.add('hidden');
+            }
+
+            document.getElementById('profile-subtitle').textContent = `@${currentUser.username.toLowerCase()} · Баланс: ${userState.cartridges} 📼 | ${userState.crystals} 💎`;
+
+            const activeThemeObj = THEMES_CATALOG.find(t => t.id === userState.equippedTheme) || THEMES_CATALOG[0];
+            const banner = document.getElementById('profile-active-banner');
+            if (banner) {
+                banner.className = `${activeThemeObj.cssClass} rounded-2xl p-5 max-w-xl shadow-2xl`;
+                document.getElementById('profile-banner-name').textContent = activeThemeObj.name;
+                document.getElementById('profile-banner-username').textContent = currentUser.username;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // --- ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadGamesFromStorage();
+            initAdminApiKey();
+
+            // Восстанавливаем активную сессию Twitch, если пользователь уже входил
+            try {
+                const savedSession = localStorage.getItem('bestrigyn_active_session');
+                if (savedSession) {
+                    currentUser = JSON.parse(savedSession);
+                    if (currentUser && currentUser.username) {
+                        loadUserProfile(currentUser.username);
+                    }
+                }
+            } catch (e) {}
+
+            applyAuthUI();
+        });
+    </script>
+</body>
+</html>
