@@ -561,8 +561,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
-    import createKindeClient from "https://cdn.jsdelivr.net/npm/@kinde-oss/kinde-auth-pkce-js@4.5.0/+esm";
-
     (async function () {
 
       const STORAGE_KEY = "bestrigyn_portal_v3";
@@ -695,7 +693,7 @@
         showToast("Открыто достижение: " + def.title);
       }
 
-      let kinde = null;
+      const TOKEN_KEY = "bestrigyn_kinde_idtoken";
 
       function applyKindeUser(user) {
         if (!user || !user.id) return;
@@ -715,18 +713,130 @@
         renderAll();
       }
 
-      function startTwitchOAuth() {
-        if (!kinde) {
-          showToast("Вход пока недоступен: не загрузился Kinde. Обнови страницу.");
-          return;
+      function b64url(bytes) {
+        let str = "";
+        bytes.forEach((b) => { str += String.fromCharCode(b); });
+        return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function randomString(len) {
+        const arr = new Uint8Array(len);
+        crypto.getRandomValues(arr);
+        return b64url(arr).slice(0, len);
+      }
+
+      function decodeJwt(token) {
+        const part = String(token).split(".")[1] || "";
+        const json = decodeURIComponent(
+          atob(part.replace(/-/g, "+").replace(/_/g, "/"))
+            .split("")
+            .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+            .join("")
+        );
+        return JSON.parse(json);
+      }
+
+      function userFromClaims(c) {
+        return {
+          id: c.sub,
+          given_name: c.given_name,
+          family_name: c.family_name,
+          email: c.email,
+          picture: c.picture
+        };
+      }
+
+      // Вход: сразу на Twitch (через Kinde), без промежуточной страницы
+      async function startTwitchOAuth() {
+        try {
+          const verifier = randomString(64);
+          const oauthState = randomString(24);
+          sessionStorage.setItem("kinde_verifier", verifier);
+          sessionStorage.setItem("kinde_state", oauthState);
+
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+          const challenge = b64url(new Uint8Array(digest));
+
+          const url = new URL(KINDE_DOMAIN + "/oauth2/auth");
+          url.searchParams.set("response_type", "code");
+          url.searchParams.set("client_id", KINDE_CLIENT_ID);
+          url.searchParams.set("redirect_uri", getRedirectUri());
+          url.searchParams.set("scope", "openid profile email");
+          url.searchParams.set("state", oauthState);
+          url.searchParams.set("code_challenge", challenge);
+          url.searchParams.set("code_challenge_method", "S256");
+          if (KINDE_TWITCH_CONNECTION_ID) {
+            url.searchParams.set("connection_id", KINDE_TWITCH_CONNECTION_ID);
+          }
+          window.location.href = url.toString();
+        } catch (_err) {
+          showToast("Не удалось начать вход. Попробуй обновить страницу.");
         }
-        if (KINDE_TWITCH_CONNECTION_ID) {
-          kinde.login({
-            connection_id: KINDE_TWITCH_CONNECTION_ID,
-            authUrlParams: { connection_id: KINDE_TWITCH_CONNECTION_ID }
+      }
+
+      // Возврат с Kinde: меняем code на токен
+      async function handleKindeCallback() {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        const returnedState = params.get("state");
+        const error = params.get("error");
+        if (!code && !error) return false;
+
+        history.replaceState(null, "", getRedirectUri());
+
+        if (error) {
+          showToast("Вход не выполнен: " + (params.get("error_description") || error));
+          return true;
+        }
+
+        const expectedState = sessionStorage.getItem("kinde_state");
+        const verifier = sessionStorage.getItem("kinde_verifier");
+        sessionStorage.removeItem("kinde_state");
+        sessionStorage.removeItem("kinde_verifier");
+
+        if (!expectedState || returnedState !== expectedState || !verifier) {
+          showToast("Ошибка проверки входа. Попробуй ещё раз.");
+          return true;
+        }
+
+        try {
+          const body = new URLSearchParams({
+            grant_type: "authorization_code",
+            client_id: KINDE_CLIENT_ID,
+            code: code,
+            code_verifier: verifier,
+            redirect_uri: getRedirectUri()
           });
-        } else {
-          kinde.login();
+          const resp = await fetch(KINDE_DOMAIN + "/oauth2/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: body.toString()
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          if (!data.id_token) throw new Error("нет id_token");
+          localStorage.setItem(TOKEN_KEY, data.id_token);
+          const claims = decodeJwt(data.id_token);
+          applyKindeUser(userFromClaims(claims));
+          showToast("Вход выполнен: " + (claims.given_name || "зритель"));
+        } catch (_err) {
+          showToast("Не удалось завершить вход через Kinde");
+        }
+        return true;
+      }
+
+      function restoreSession() {
+        try {
+          const token = localStorage.getItem(TOKEN_KEY);
+          if (!token) return;
+          const claims = decodeJwt(token);
+          if (claims.exp && claims.exp * 1000 < Date.now()) {
+            localStorage.removeItem(TOKEN_KEY);
+            return;
+          }
+          applyKindeUser(userFromClaims(claims));
+        } catch (_err) {
+          try { localStorage.removeItem(TOKEN_KEY); } catch (_e) {}
         }
       }
 
@@ -735,9 +845,8 @@
         if (state.activeTab === "admin") state.activeTab = "completed";
         saveState();
         renderAll();
-        if (kinde) {
-          kinde.logout();
-        }
+        try { localStorage.removeItem(TOKEN_KEY); } catch (_e) {}
+        window.location.href = KINDE_DOMAIN + "/logout?redirect=" + encodeURIComponent(getRedirectUri());
       }
 
       function calcGameScore(g) {
@@ -1189,29 +1298,13 @@
         showToast("Игра опубликована на витрине");
       });
 
-      // Сохранённому входу не верим: пользователя подтверждает только Kinde
+      // Входом считается только токен, полученный от Kinde
       state.currentUser = null;
       saveState();
       renderAll();
 
-      try {
-        kinde = await createKindeClient({
-          client_id: KINDE_CLIENT_ID,
-          domain: KINDE_DOMAIN,
-          redirect_uri: getRedirectUri(),
-          on_redirect_callback: (user) => {
-            applyKindeUser(user);
-            if (user) {
-              showToast("Вход выполнен: " + (user.given_name || "зритель"));
-            }
-          },
-          on_session_restore_callback: (user) => applyKindeUser(user)
-        });
-        const existing = kinde.getUser && kinde.getUser();
-        if (existing) applyKindeUser(existing);
-      } catch (err) {
-        showToast("Не удалось подключить вход через Kinde");
-      }
+      const handled = await handleKindeCallback();
+      if (!handled) restoreSession();
     })();
   </script>
 </body>
