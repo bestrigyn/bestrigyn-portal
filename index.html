@@ -490,6 +490,29 @@
 
           <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 18px 0;" />
 
+          <h3 class="game-name" style="font-size: 16px;">💾 Хранилище и бэкап</h3>
+          <p class="summary-sub">
+            Игры сохраняются в файл <code>games.json</code> в репозитории GitHub, поэтому их видят все зрители. GitHub хранит всю историю изменений.
+            Копия на компьютер скачивается сама, когда ты заходишь в админку, если прошло 4 дня и больше.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="gh-token">GitHub-токен (хранится только в этом браузере)</label>
+              <input id="gh-token" class="mono" type="password" placeholder="github_pat_..." autocomplete="off" />
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <button id="btn-backup-now" class="btn btn-gold" type="button">Скачать бэкап сейчас</button>
+            </div>
+            <div class="field">
+              <label for="restore-file">Восстановить из файла бэкапа</label>
+              <input id="restore-file" type="file" accept=".json,application/json" />
+            </div>
+          </div>
+          <p id="backup-status" class="summary-sub mono" style="margin-top: 10px;"></p>
+
+          <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 18px 0;" />
+
           <h3 class="game-name" style="font-size: 16px;">Добавить игру и отзыв на витрину</h3>
           <div class="form-grid">
             <div class="field">
@@ -574,6 +597,11 @@
       const ADMIN_KINDE_ID = "kp_d7398eb0ad8d4bfab4a6ef551c862b60";
       // ID связки Twitch в Kinde (вида conn_xxxxxxxx). Если вписать, зрители сразу попадают на Twitch,
       // минуя страницу Kinde с выбором способа входа.
+      // Хранилище витрины: файл games.json в этом же репозитории GitHub
+      const GH_OWNER = "bestrigyn";
+      const GH_REPO = "bestrigyn-portal";
+      const GH_FILE = "games.json";
+      const BACKUP_EVERY_DAYS = 4;
       const KINDE_TWITCH_CONNECTION_ID = "conn_01a2457450d8c0a26a9852ea90526bfe";
 
       const SKINS = [
@@ -840,6 +868,109 @@
         }
       }
 
+      // ===== Общая витрина игр (games.json на GitHub) =====
+      async function loadGamesFromSite() {
+        try {
+          const resp = await fetch(getRedirectUri() + GH_FILE + "?t=" + Date.now(), { cache: "no-store" });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (data && Array.isArray(data.games)) {
+            state.games = data.games;
+            saveState();
+            renderGames();
+          }
+        } catch (_err) {
+          // файла ещё нет или сеть недоступна: остаются локальные данные
+        }
+      }
+
+      async function saveGamesToGitHub() {
+        if (!isCreatorUser()) return false;
+        const token = String(state.ghToken || "").trim();
+        if (!token) {
+          showToast("Игра сохранена только у тебя. Вставь GitHub-токен в админке, чтобы её увидели зрители.");
+          return false;
+        }
+        const api = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" + GH_FILE;
+        const headers = {
+          "Authorization": "Bearer " + token,
+          "Accept": "application/vnd.github+json"
+        };
+        try {
+          let sha;
+          const current = await fetch(api, { headers });
+          if (current.ok) {
+            sha = (await current.json()).sha;
+          } else if (current.status !== 404) {
+            throw new Error("HTTP " + current.status);
+          }
+          const content = JSON.stringify({ updated: new Date().toISOString(), games: state.games }, null, 2);
+          const b64 = btoa(unescape(encodeURIComponent(content)));
+          const put = await fetch(api, {
+            method: "PUT",
+            headers: { ...headers, "Content-Type": "application/json" },
+            body: JSON.stringify({ message: "Обновление витрины игр", content: b64, sha: sha })
+          });
+          if (!put.ok) throw new Error("HTTP " + put.status);
+          showToast("Витрина сохранена на GitHub. Зрители увидят изменения через 1–2 минуты.");
+          return true;
+        } catch (err) {
+          showToast("Не удалось сохранить на GitHub (" + err.message + "). Проверь токен.");
+          return false;
+        }
+      }
+
+      // ===== Бэкап на компьютер =====
+      function renderBackupStatus() {
+        const el = document.getElementById("backup-status");
+        if (!el) return;
+        if (state.lastBackup) {
+          const d = new Date(state.lastBackup).toLocaleString("ru-RU");
+          el.textContent = "Последний бэкап: " + d + " · следующий автоматически через " + BACKUP_EVERY_DAYS + " дн.";
+        } else {
+          el.textContent = "Бэкапов пока не было.";
+        }
+      }
+
+      function downloadBackup(isAuto) {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          games: state.games,
+          accounts: state.accounts
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "bestrigyn-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        state.lastBackup = Date.now();
+        saveState();
+        renderBackupStatus();
+        showToast(isAuto ? "Автобэкап: файл сохранён в папку «Загрузки»" : "Бэкап скачан в папку «Загрузки»");
+      }
+
+      function checkAutoBackup() {
+        if (!isCreatorUser()) return;
+        const limit = BACKUP_EVERY_DAYS * 24 * 60 * 60 * 1000;
+        if (!state.lastBackup) {
+          if (!state.games.length) {
+            state.lastBackup = Date.now();
+            saveState();
+            renderBackupStatus();
+            return;
+          }
+          downloadBackup(true);
+          return;
+        }
+        if (Date.now() - state.lastBackup >= limit) {
+          downloadBackup(true);
+        }
+      }
+
       function logoutUser() {
         state.currentUser = null;
         if (state.activeTab === "admin") state.activeTab = "completed";
@@ -1004,6 +1135,7 @@
             saveState();
             renderGames();
             showToast("Карточка игры удалена");
+            saveGamesToGitHub();
           });
         });
       }
@@ -1094,6 +1226,8 @@
         document.getElementById("admin-redirect-uri").textContent = getRedirectUri();
         document.getElementById("ra-username").value = state.raUsername || "bestrigyn";
         document.getElementById("ra-api-key").value = state.raApiKey || "";
+        document.getElementById("gh-token").value = state.ghToken || "";
+        renderBackupStatus();
       }
 
       function renderAll() {
@@ -1229,6 +1363,43 @@
         showToast("Ключ RA сохранён локально");
       });
 
+      document.getElementById("gh-token").addEventListener("change", (e) => {
+        if (!isCreatorUser()) return;
+        state.ghToken = e.target.value.trim();
+        saveState();
+        showToast("GitHub-токен сохранён в этом браузере");
+      });
+
+      document.getElementById("btn-backup-now").addEventListener("click", () => {
+        if (!isCreatorUser()) return;
+        downloadBackup(false);
+      });
+
+      document.getElementById("restore-file").addEventListener("change", (e) => {
+        if (!isCreatorUser()) return;
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (!data || !Array.isArray(data.games)) throw new Error("нет списка игр");
+            state.games = data.games;
+            if (data.accounts && typeof data.accounts === "object") {
+              state.accounts = { ...state.accounts, ...data.accounts };
+            }
+            saveState();
+            renderAll();
+            showToast("Данные восстановлены из файла. Сохраняю на GitHub…");
+            await saveGamesToGitHub();
+          } catch (_err) {
+            showToast("Не удалось прочитать файл бэкапа");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
       document.getElementById("btn-fetch-ra").addEventListener("click", async () => {
         if (!isCreatorUser()) return;
         const user = (document.getElementById("ra-username").value || "bestrigyn").trim();
@@ -1295,7 +1466,7 @@
         state.games.unshift(game);
         saveState();
         renderGames();
-        showToast("Игра опубликована на витрине");
+        saveGamesToGitHub();
       });
 
       // Входом считается только токен, полученный от Kinde
@@ -1303,8 +1474,12 @@
       saveState();
       renderAll();
 
+      await loadGamesFromSite();
+
       const handled = await handleKindeCallback();
       if (!handled) restoreSession();
+
+      checkAutoBackup();
     })();
   </script>
 </body>
