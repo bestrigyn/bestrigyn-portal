@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* Цветовые токены тёмной и светлой ретро-темы */
     :root {
       --bg-outer: #080d0a;
       --bg-crt: #0b130e;
@@ -61,6 +62,7 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Эффект CRT-сканлайнов поверх экрана */
     .crt-scanlines {
       position: fixed;
       inset: 0;
@@ -83,6 +85,7 @@
       padding: 16px;
     }
 
+    /* Шапка портала */
     .top-bar {
       display: flex;
       flex-wrap: wrap;
@@ -171,6 +174,7 @@
       border: 1px solid var(--neon-green);
     }
 
+    /* Кнопки */
     .btn {
       appearance: none;
       border: 1px solid transparent;
@@ -273,6 +277,7 @@
       color: #07120a;
     }
 
+    /* Навигация */
     .nav-row {
       display: flex;
       flex-wrap: wrap;
@@ -306,6 +311,7 @@
       border-color: var(--neon-green);
     }
 
+    /* Деревянные панели с заклёпками и CRT-экраны */
     .wood-frame {
       margin-top: 16px;
       background: linear-gradient(180deg, var(--panel-wood), var(--panel-wood-dark));
@@ -387,6 +393,7 @@
       font-weight: 700;
     }
 
+    /* Карточки игр */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -552,6 +559,7 @@
       color: var(--neon-green);
     }
 
+    /* Формы */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -624,6 +632,7 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
+    /* Модальное окно настройки Client ID для Twitch OAuth */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -843,7 +852,7 @@
                 <div class="game-name" style="font-size: 16px;">📺 Предпросмотр виджета чата для OBS</div>
                 <div class="game-meta">Выбери надетый фон ниже и напиши тестовое сообщение</div>
               </div>
-              <span class="badge mono" style="background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;">● OBS PREVIEW</span>
+              <span class="mono" style="background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;">● OBS PREVIEW</span>
             </div>
 
             <div id="obs-chat-card" class="skin-preview skin-base">
@@ -1000,14 +1009,14 @@
   <div id="twitch-config-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="twitch-modal-title">
     <div class="modal-card">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
-        <h3 id="twitch-modal-title" class="game-name" style="font-size: 18px;">Реальный вход через Twitch OAuth</h3>
+        <h3 id="twitch-modal-title" class="game-name" style="font-size: 18px;">Вход через Twitch OAuth</h3>
         <button id="btn-close-twitch-modal" class="btn btn-ghost" type="button">✕</button>
       </div>
       <p class="summary-sub" style="margin-bottom: 12px;">
-        Сайт перенаправит тебя на <strong>id.twitch.tv/oauth2/authorize</strong> и получит реальный профиль через <strong>api.twitch.tv/helix/users</strong>. Если логин Twitch равен <strong>bestrigyn</strong> — откроется «Админка Создателя», любой другой зритель войдёт как обычный пользователь.
+        Перенаправление на <strong>id.twitch.tv/oauth2/authorize</strong> и проверка профиля через <strong>api.twitch.tv/helix/users</strong>. Если <code>login === 'bestrigyn'</code> — открывается «Админка Создателя», любой другой пользователь получает права зрителя.
       </p>
       <p class="summary-sub" style="margin-bottom: 12px;">
-        Redirect URL для приложения на <code>dev.twitch.tv/console</code>:
+        Redirect URL для <code>dev.twitch.tv/console</code>:
         <br />
         <code id="twitch-redirect-preview" class="mono" style="color: var(--neon-green); word-break: break-all;"></code>
       </p>
@@ -1030,7 +1039,6 @@
 
       const STORAGE_KEY = "bestrigyn_portal_v2";
       const CREATOR_LOGIN = "bestrigyn";
-      // При необходимости можно указать свой Client ID по умолчанию или ввести его в модальном окне
       const DEFAULT_TWITCH_CLIENT_ID = "";
 
       const SKINS = [
@@ -1042,7 +1050,7 @@
       ];
 
       const VIEWER_ACHIEVEMENTS = [
-        { id: "v_login", title: "В эфире через Twitch", desc: "Авторизуйся через реальный аккаунт Twitch", c: 0, d: 0 },
+        { id: "v_login", title: "В эфире через Twitch", desc: "Авторизуйся через аккаунт Twitch", c: 0, d: 0 },
         { id: "v_daily", title: "Постоянный зритель", desc: "Забери награду за посещение стрим-дня", c: 50, d: 0 },
         { id: "v_game", title: "Взломщик кода", desc: "Угадай верный код картриджа в мини-игре", c: 150, d: 25 },
         { id: "v_box", title: "Охотник за фонами", desc: "Открой свой первый Ретро Бокс", c: 0, d: 15 }
@@ -1066,7 +1074,7 @@
           twitchClientId: DEFAULT_TWITCH_CLIENT_ID,
           raUsername: "bestrigyn",
           raApiKey: "",
-          currentUser: null, // { id, login, displayName, avatar, isCreator }
+          currentUser: null,
           games: [
             {
               id: "g_sly1",
@@ -1114,7 +1122,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (_err) {
-          // Игнорируем ошибку квоты хранилища
+          // Игнорируем ошибку записи в localStorage
         }
       }
 
@@ -1171,7 +1179,7 @@
         showToast("Открыто достижение: " + def.title);
       }
 
-      // Обработка возврата с Twitch OAuth Implicit Grant (#access_token=...)
+      // Обработка возврата токена с Twitch OAuth Implicit Grant и запрос профиля Helix
       async function handleTwitchOAuthCallback() {
         const hash = window.location.hash || "";
         if (!hash.includes("access_token=")) return;
@@ -1181,18 +1189,17 @@
         const returnedState = params.get("state");
         const expectedState = sessionStorage.getItem("twitch_oauth_state");
 
-        // Очищаем hash из адресной строки
         history.replaceState(null, "", window.location.pathname + window.location.search);
 
         if (!token) return;
         if (expectedState && returnedState && returnedState !== expectedState) {
-          showToast("Ошибка проверки состояния Twitch OAuth");
+          showToast("Ошибка проверки state при возврате с Twitch");
           return;
         }
 
         const clientId = (state.twitchClientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
         if (!clientId) {
-          showToast("Не найден Twitch Client ID для запроса профиля");
+          showToast("Укажите Twitch Client ID для проверки профиля");
           return;
         }
 
@@ -1209,7 +1216,7 @@
           const json = await resp.json();
           const user = json && Array.isArray(json.data) ? json.data[0] : null;
           if (!user || !user.login) {
-            throw new Error("Пустой профиль Twitch");
+            throw new Error("Пустой ответ Helix /users");
           }
 
           const loginLower = String(user.login).toLowerCase();
@@ -1238,6 +1245,7 @@
         }
       }
 
+      // Редирект на официальную страницу авторизации Twitch
       function startTwitchOAuth(clientId) {
         const cleanId = String(clientId || "").trim();
         if (!cleanId) {
@@ -1270,6 +1278,7 @@
         showToast("Выход из аккаунта Twitch выполнен");
       }
 
+      // Расчёт средней оценки игры по 4 критериям
       function calcGameScore(g) {
         const vals = [Number(g.fun) || 0, Number(g.slog) || 0, Number(g.wow) || 0, Number(g.diff) || 0];
         const avg = vals.reduce((a, b) => a + b, 0) / 4;
@@ -1290,7 +1299,6 @@
         const badge = document.getElementById("auth-user-badge");
         const avatarEl = document.getElementById("auth-user-avatar");
         const nameEl = document.getElementById("auth-user-name");
-        const twitchBtn = document.getElementById("btn-twitch-oauth");
         const twitchBtnLabel = document.getElementById("btn-twitch-label");
         const logoutBtn = document.getElementById("btn-logout");
         const adminTabBtn = document.getElementById("btn-tab-admin");
@@ -1312,8 +1320,6 @@
           twitchBtnLabel.textContent = "Войти через Twitch";
           logoutBtn.classList.add("hidden");
         }
-
-        twitchBtn.classList.remove("hidden");
 
         if (creator) {
           adminTabBtn.classList.remove("hidden");
@@ -1535,7 +1541,7 @@
         renderAdminInputs();
       }
 
-      // Навигация и тема
+      // Переключение вкладок и темы
       document.querySelectorAll("[data-tab]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const target = btn.getAttribute("data-tab");
@@ -1561,7 +1567,7 @@
         renderHeaderAndAuth();
       });
 
-      // Модальное окно Twitch OAuth
+      // Запуск Twitch OAuth
       const twitchModal = document.getElementById("twitch-config-modal");
       document.getElementById("btn-twitch-oauth").addEventListener("click", () => {
         const savedId = (state.twitchClientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
@@ -1595,7 +1601,7 @@
 
       document.getElementById("btn-logout").addEventListener("click", logoutUser);
 
-      // Награды и Ретро Бокс
+      // Награды, боксы и предпросмотр OBS
       document.getElementById("btn-claim-daily").addEventListener("click", () => {
         if (!state.currentUser) {
           showToast("Сначала войди через Twitch");
@@ -1657,7 +1663,7 @@
         renderObsAndProfile();
       });
 
-      // Мини-игра
+      // Мини-игра «Угадай код картриджа»
       document.getElementById("btn-guess").addEventListener("click", () => {
         if (!state.currentUser) {
           showToast("Сначала войди через Twitch");
@@ -1680,7 +1686,7 @@
         }
       });
 
-      // Админка Создателя (только bestrigyn)
+      // Админка Создателя (доступна только при login === 'bestrigyn')
       document.getElementById("ra-username").addEventListener("change", (e) => {
         if (!isCreatorUser()) return;
         state.raUsername = e.target.value.trim() || "bestrigyn";
