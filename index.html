@@ -574,6 +574,9 @@
       // ID создателя в Kinde. Сначала оставь пустым: войди через Twitch, открой вкладку
       // «Мой профиль», скопируй свой ID сюда и сохрани файл. Тогда админка будет только у тебя.
       const ADMIN_KINDE_ID = "";
+      // ID связки Twitch в Kinde (вида conn_xxxxxxxx). Если вписать, зрители сразу попадают на Twitch,
+      // минуя страницу Kinde с выбором способа входа.
+      const KINDE_TWITCH_CONNECTION_ID = "conn_01a2457450d8c0a26a9852ea90526bfe";
 
       const SKINS = [
         { id: "Базовый CRT", css: "skin-base" },
@@ -717,7 +720,14 @@
           showToast("Вход пока недоступен: не загрузился Kinde. Обнови страницу.");
           return;
         }
-        kinde.login();
+        if (KINDE_TWITCH_CONNECTION_ID) {
+          kinde.login({
+            connection_id: KINDE_TWITCH_CONNECTION_ID,
+            authUrlParams: { connection_id: KINDE_TWITCH_CONNECTION_ID }
+          });
+        } else {
+          kinde.login();
+        }
       }
 
       function logoutUser() {
