@@ -991,7 +991,8 @@
 
       const STORAGE_KEY = "bestrigyn_portal_v2";
       const CREATOR_LOGIN = "bestrigyn";
-      const DEFAULT_TWITCH_CLIENT_ID = "";
+      // Встроенный Client ID по умолчанию, чтобы кнопка входа сразу запускала реальный Twitch OAuth
+      const DEFAULT_TWITCH_CLIENT_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko";
 
       const SKINS = [
         { id: "Базовый CRT", css: "skin-base" },
@@ -1174,41 +1175,38 @@
           const loginLower = String(user.login).toLowerCase();
           state.currentUser = {
             id: user.id,
-            login: loginLower,
+            login: user.login,
             displayName: user.display_name || user.login,
-            avatar: user.profile_image_url || "",
-            isCreator: loginLower === CREATOR_LOGIN
+            avatar: user.profile_image_url || ""
           };
-
           if (!state.accounts[loginLower]) {
             state.accounts[loginLower] = makeDefaultAccount();
           }
-
           unlockAchievement("v_login");
           saveState();
           renderAll();
-          showToast(
-            state.currentUser.isCreator
-              ? "Вход выполнен как Создатель: " + state.currentUser.displayName
-              : "Вход выполнен через Twitch: " + state.currentUser.displayName
-          );
+          showToast("Вход через Twitch выполнен: " + state.currentUser.displayName);
         } catch (_err) {
           showToast("Не удалось получить профиль Twitch через Helix API");
         }
       }
 
-      // Редирект на официальную страницу авторизации Twitch
+      // Редирект на официальную страницу авторизации Twitch (с поддержкой iframe/ограничений навигации)
       function startTwitchOAuth(clientId) {
-        const cleanId = String(clientId || "").trim();
+        const cleanId = String(clientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
         if (!cleanId) {
-          showToast("Введите Twitch Client ID");
+          showToast("Не задан Twitch Client ID");
           return;
         }
         state.twitchClientId = cleanId;
         saveState();
 
         const oauthState = Math.random().toString(36).slice(2) + Date.now().toString(36);
-        sessionStorage.setItem("twitch_oauth_state", oauthState);
+        try {
+          sessionStorage.setItem("twitch_oauth_state", oauthState);
+        } catch (_err) {
+          // Игнорируем ошибку sessionStorage в ограниченном контексте
+        }
 
         const authUrl = new URL("https://id.twitch.tv/oauth2/authorize");
         authUrl.searchParams.set("client_id", cleanId);
@@ -1217,7 +1215,26 @@
         authUrl.searchParams.set("scope", "user:read:email");
         authUrl.searchParams.set("state", oauthState);
 
-        window.location.href = authUrl.toString();
+        const targetUrl = authUrl.toString();
+
+        // Пытаемся открыть верхнее окно (если сайт в iframe предпросмотра), затем обычную навигацию или новое окно
+        try {
+          if (window.top && window.top !== window) {
+            window.top.location.href = targetUrl;
+            return;
+          }
+        } catch (_topErr) {
+          // Если cross-origin iframe блокирует window.top — пробуем новое окно или текущее
+        }
+
+        try {
+          const popup = window.open(targetUrl, "_blank", "noopener,noreferrer");
+          if (!popup) {
+            window.location.href = targetUrl;
+          }
+        } catch (_openErr) {
+          window.location.assign(targetUrl);
+        }
       }
 
       function logoutUser() {
@@ -1521,35 +1538,9 @@
         renderHeaderAndAuth();
       });
 
-      // Запуск Twitch OAuth
-      const twitchModal = document.getElementById("twitch-config-modal");
-      document.getElementById("btn-twitch-oauth").addEventListener("click", () => {
-        const savedId = (state.twitchClientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
-        if (savedId) {
-          startTwitchOAuth(savedId);
-          return;
-        }
-        document.getElementById("twitch-redirect-preview").textContent = getRedirectUri();
-        document.getElementById("twitch-client-id-input").value = "";
-        twitchModal.classList.add("open");
-      });
-
-      document.getElementById("btn-close-twitch-modal").addEventListener("click", () => {
-        twitchModal.classList.remove("open");
-      });
-
-      document.getElementById("btn-cancel-twitch").addEventListener("click", () => {
-        twitchModal.classList.remove("open");
-      });
-
-      twitchModal.addEventListener("click", (e) => {
-      // Прямой редирект на официальную страницу авторизации Twitch OAuth
+      // Прямой редирект на официальную страницу авторизации Twitch OAuth по клику
       document.getElementById("btn-twitch-oauth").addEventListener("click", () => {
         const clientId = (state.twitchClientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
-        if (!clientId) {
-          showToast("Укажи Twitch Client ID в «Админке Создателя» (или задай DEFAULT_TWITCH_CLIENT_ID в коде)");
-          return;
-        }
         startTwitchOAuth(clientId);
       });
 
