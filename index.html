@@ -4,51 +4,61 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>bestrigyn — RetroAchievements & Stream Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-outer: #090d0b;
-      --bg-crt: #0b120e;
+      --bg-outer: #080d0a;
+      --bg-crt: #0b130e;
       --panel-wood: #3b2314;
-      --panel-wood-dark: #25150b;
-      --panel-border: #6e4326;
+      --panel-wood-dark: #23140b;
+      --panel-border: #6f4427;
       --brass: #c89d54;
       --neon-green: #4dff79;
-      --neon-dim: #269944;
+      --neon-dim: #279945;
       --text-main: #eef5ee;
-      --text-muted: #9eb3a3;
-      --accent-purple: #8b5cf6;
-      --accent-purple-hover: #7c3aed;
-      --accent-amber: #f59e0b;
-      --danger: #ef4444;
+      --text-muted: #9cb3a2;
+      --twitch-purple: #9146ff;
+      --twitch-purple-hover: #772ce8;
+      --amber: #f59e0b;
       --parchment: #efe2be;
-      --parchment-text: #2a1d12;
+      --parchment-text: #271b11;
     }
 
     body.light-theme {
       --bg-outer: #d7ddd6;
-      --bg-crt: #e7ede6;
+      --bg-crt: #e9efe8;
       --panel-wood: #8b5a36;
-      --panel-wood-dark: #633e23;
+      --panel-wood-dark: #623d22;
       --panel-border: #b88456;
       --brass: #7a5419;
       --neon-green: #147a32;
       --neon-dim: #2e8b49;
       --text-main: #132016;
-      --text-muted: #435748;
+      --text-muted: #425647;
       --parchment: #fbf4e2;
       --parchment-text: #231910;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at top, rgba(77, 255, 121, 0.06), transparent 45%),
+        radial-gradient(circle at 50% 0%, rgba(77, 255, 121, 0.07), transparent 48%),
         var(--bg-outer);
       color: var(--text-main);
       min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
     }
 
     .crt-scanlines {
@@ -62,7 +72,7 @@
         rgba(0, 0, 0, 0.14) 3px,
         rgba(0, 0, 0, 0.14) 4px
       );
-      z-index: 5;
+      z-index: 4;
     }
 
     .app-shell {
@@ -82,8 +92,8 @@
       padding: 14px 18px;
       background: var(--bg-crt);
       border: 2px solid var(--panel-border);
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
     }
 
     .brand-group {
@@ -103,8 +113,9 @@
 
     .brand-title {
       font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: var(--neon-green);
     }
 
     .brand-badge {
@@ -114,7 +125,7 @@
       background: rgba(77, 255, 121, 0.12);
       border: 1px solid var(--neon-dim);
       color: var(--neon-green);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .header-actions {
@@ -128,76 +139,113 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 10px;
       background: var(--panel-wood-dark);
       border: 1px solid var(--panel-border);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .wallet-sep {
       opacity: 0.35;
     }
 
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(145, 70, 255, 0.16);
+      border: 1px solid rgba(145, 70, 255, 0.55);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--neon-green);
+    }
+
     .btn {
       appearance: none;
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 8px 14px;
+      padding: 9px 14px;
       font-size: 13px;
       font-weight: 700;
-      color: #fff;
+      color: #ffffff;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
     }
 
-    .btn:hover { transform: translateY(-1px); }
-    .btn:active { transform: translateY(0); }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
     .btn-twitch {
-      background: var(--accent-purple);
+      background: var(--twitch-purple);
     }
-    .btn-twitch:hover {
-      background: var(--accent-purple-hover);
+
+    .btn-twitch:hover:not(:disabled) {
+      background: var(--twitch-purple-hover);
     }
 
     .btn-admin {
       background: #b45309;
-      border-color: var(--accent-amber);
+      border-color: var(--amber);
     }
-    .btn-admin:hover {
+
+    .btn-admin:hover:not(:disabled) {
       background: #92400e;
     }
 
     .btn-gold {
       background: #d97706;
-      color: #fff;
+      color: #ffffff;
     }
-    .btn-gold:hover {
+
+    .btn-gold:hover:not(:disabled) {
       background: #b45309;
     }
 
     .btn-green {
       background: #15803d;
+      color: #ffffff;
     }
-    .btn-green:hover {
+
+    .btn-green:hover:not(:disabled) {
       background: #166534;
     }
 
     .btn-ghost {
       background: rgba(255, 255, 255, 0.08);
       color: var(--text-main);
-      border-color: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.18);
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(220, 38, 38, 0.22);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.5);
     }
 
     .theme-switch {
@@ -213,7 +261,7 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 7px;
       font-size: 12px;
       font-weight: 700;
@@ -249,6 +297,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .tab-btn.active {
@@ -263,9 +312,23 @@
       border: 2px solid var(--panel-border);
       border-radius: 14px;
       padding: 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.2), 0 10px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 224, 175, 0.2), 0 10px 28px rgba(0, 0, 0, 0.45);
       position: relative;
     }
+
+    .rivet {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e5be7b, #5e3e14);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .rivet.tl { top: 6px; left: 6px; }
+    .rivet.tr { top: 6px; right: 6px; }
+    .rivet.bl { bottom: 6px; left: 6px; }
+    .rivet.br { bottom: 6px; right: 6px; }
 
     .crt-panel {
       background: var(--bg-crt);
@@ -289,9 +352,10 @@
     }
 
     .summary-sub {
-      margin: 4px 0 0;
+      margin: 5px 0 0;
       font-size: 13px;
       color: var(--text-muted);
+      line-height: 1.45;
     }
 
     .stats-row {
@@ -301,7 +365,7 @@
     }
 
     .stat-box {
-      min-width: 108px;
+      min-width: 112px;
       padding: 10px 14px;
       border-radius: 8px;
       background: #060b08;
@@ -313,7 +377,6 @@
       font-size: 22px;
       font-weight: 900;
       color: var(--neon-green);
-      font-variant-numeric: tabular-nums;
     }
 
     .stat-lbl {
@@ -339,6 +402,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      position: relative;
     }
 
     .game-top {
@@ -350,7 +414,7 @@
 
     .game-name {
       margin: 0;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
     }
 
@@ -366,29 +430,46 @@
       border-radius: 10px;
       padding: 12px;
       display: grid;
-      grid-template-columns: 78px 1fr auto;
+      grid-template-columns: 76px 1fr auto;
       gap: 12px;
       align-items: center;
     }
 
     .game-thumb {
-      width: 78px;
-      height: 78px;
+      width: 76px;
+      height: 76px;
       border-radius: 8px;
       object-fit: cover;
       border: 1px solid var(--brass);
-      background: #131f17;
+      background: #122016;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--neon-green);
+      font-size: 18px;
     }
 
     .pill-hardcore {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
       background: rgba(245, 158, 11, 0.18);
       color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.5);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+    }
+
+    .pill-softcore {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
     }
 
     .mini-chips {
@@ -400,10 +481,10 @@
     }
 
     .chip {
-      padding: 3px 7px;
+      padding: 4px 8px;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .score-box {
@@ -462,7 +543,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 10px;
       background: #060b08;
       border: 1px solid var(--neon-dim);
       border-radius: 8px;
@@ -490,7 +571,7 @@
     .field textarea,
     .field select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-radius: 8px;
       border: 1px solid var(--panel-border);
       background: #08100c;
@@ -500,14 +581,53 @@
     }
 
     .field textarea {
-      min-height: 84px;
+      min-height: 86px;
       resize: vertical;
+    }
+
+    /* Стили фонов профиля / OBS чата */
+    .skin-preview {
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    .skin-base {
+      background: linear-gradient(135deg, #0d1d13, #173623);
+    }
+
+    .skin-greenhills {
+      background: linear-gradient(180deg, #1d63dc 0%, #3b82f6 65%, #16a34a 65%, #15803d 100%);
+    }
+
+    .skin-tornado {
+      background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 12px, #1d4ed8 12px, #1d4ed8 24px);
+    }
+
+    .skin-jungle {
+      background: linear-gradient(135deg, #14532d 0%, #3f6212 100%);
+    }
+
+    .skin-castle {
+      background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+    }
+
+    .obs-stage {
+      margin-top: 14px;
+      border-radius: 12px;
+      padding: 14px;
+      background: linear-gradient(135deg, #101827, #0b1c14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.76);
       display: none;
       align-items: center;
       justify-content: center;
@@ -521,28 +641,12 @@
 
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       background: var(--bg-crt);
       border: 2px solid var(--brass);
       border-radius: 14px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-    }
-
-    .account-choice {
-      width: 100%;
-      text-align: left;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--panel-border);
-      background: var(--panel-wood-dark);
-      color: var(--text-main);
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .account-choice:hover {
-      border-color: var(--neon-green);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.8);
     }
 
     .toast {
@@ -550,14 +654,15 @@
       right: 18px;
       bottom: 18px;
       z-index: 60;
+      max-width: 380px;
       background: #09180e;
       color: var(--neon-green);
       border: 1px solid var(--neon-green);
-      padding: 10px 14px;
+      padding: 11px 15px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
       display: none;
     }
 
@@ -570,46 +675,62 @@
     }
 
     @media (max-width: 680px) {
-      .game-screen { grid-template-columns: 64px 1fr; }
-      .score-box { grid-column: 1 / -1; }
-      .ach-columns { grid-template-columns: 1fr; }
+      .game-screen {
+        grid-template-columns: 64px 1fr;
+      }
+
+      .score-box {
+        grid-column: 1 / -1;
+      }
+
+      .ach-columns {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="crt-scanlines"></div>
+  <div class="crt-scanlines" aria-hidden="true"></div>
 
   <div class="app-shell">
+    <!-- ЕДИНАЯ ШАПКА ПОРТАЛА -->
     <header class="top-bar">
       <div class="brand-group">
-        <span class="brand-dot"></span>
-        <span class="brand-title">bestrigyn</span>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title mono">bestrigyn</span>
         <span class="brand-badge">RetroAchievements & Stream Hub</span>
       </div>
 
       <div class="header-actions">
-        <div class="wallet-pill" title="Текущий баланс выбранного аккаунта (начинается с 0)">
+        <div class="wallet-pill mono" title="Текущий баланс аккаунта">
           <span>📼 <span id="bal-cartridges">0</span></span>
           <span class="wallet-sep">|</span>
           <span>💎 <span id="bal-crystals">0</span></span>
         </div>
 
-        <button id="btn-open-auth" class="btn btn-twitch" type="button">
-          <span id="auth-label">Войти через Twitch</span>
+        <div id="auth-user-badge" class="user-chip hidden">
+          <img id="auth-user-avatar" class="user-avatar" src="" alt="" />
+          <span id="auth-user-name"></span>
+        </div>
+
+        <button id="btn-twitch-oauth" class="btn btn-twitch" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z" />
+          </svg>
+          <span id="btn-twitch-label">Войти через Twitch</span>
         </button>
 
-        <button id="btn-logout" class="btn btn-ghost hidden" type="button">
-          Выйти
-        </button>
+        <button id="btn-logout" class="btn btn-ghost hidden" type="button">Выйти</button>
 
-        <div class="theme-switch" role="group" aria-label="Тема оформления">
+        <div class="theme-switch" role="group" aria-label="Переключатель темы">
           <button id="theme-light" class="theme-btn" type="button">☀ Светлая</button>
           <button id="theme-dark" class="theme-btn active" type="button">🌙 Тёмная</button>
         </div>
       </div>
     </header>
 
-    <nav class="nav-row">
+    <!-- НАВИГАЦИЯ -->
+    <nav class="nav-row" aria-label="Разделы портала">
       <div class="tabs-group">
         <button class="tab-btn active" data-tab="completed" type="button">🎮 Пройденные</button>
         <button class="tab-btn" data-tab="viewers" type="button">🏆 Достижения зрителей</button>
@@ -618,23 +739,26 @@
         <button class="tab-btn" data-tab="profile" type="button">👤 Мой профиль</button>
       </div>
 
+      <!-- Видна исключительно при входе под аккаунтом Twitch: bestrigyn -->
       <button id="btn-tab-admin" class="btn btn-admin hidden" data-tab="admin" type="button">
         👑 Админка Создателя
       </button>
     </nav>
 
-    <!-- ВКЛАДКА 1: ПРОЙДЕННЫЕ -->
+    <!-- РАЗДЕЛ 1: ПРОЙДЕННЫЕ -->
     <section id="section-completed">
       <div class="wood-frame">
+        <span class="rivet tl"></span><span class="rivet tr"></span>
+        <span class="rivet bl"></span><span class="rivet br"></span>
         <div class="crt-panel">
           <div class="summary-header">
             <div>
-              <h2 class="summary-title">Общие данные о пройденных играх</h2>
+              <h1 class="summary-title">Общие данные о пройденных играх</h1>
               <p class="summary-sub">
-                Канал: <a href="https://www.twitch.tv/bestrigyn" target="_blank" rel="noopener" style="color: var(--neon-green);">twitch.tv/bestrigyn</a> · Личные оценки и RetroAchievements
+                Канал: <a href="https://www.twitch.tv/bestrigyn" target="_blank" rel="noopener noreferrer" style="color: var(--neon-green); font-weight: 700;">https://www.twitch.tv/bestrigyn</a> · RetroAchievements и оценки стримера
               </p>
             </div>
-            <div class="stats-row">
+            <div class="stats-row mono">
               <div class="stat-box">
                 <div id="stat-games" class="stat-val">0</div>
                 <div class="stat-lbl">ИГР</div>
@@ -655,104 +779,159 @@
       <div id="games-list" class="games-grid"></div>
     </section>
 
-    <!-- ВКЛАДКА 2: ДОСТИЖЕНИЯ ЗРИТЕЛЕЙ -->
+    <!-- РАЗДЕЛ 2: ДОСТИЖЕНИЯ ЗРИТЕЛЕЙ -->
     <section id="section-viewers" class="hidden">
       <div class="wood-frame">
+        <span class="rivet tl"></span><span class="rivet tr"></span>
+        <span class="rivet bl"></span><span class="rivet br"></span>
         <div class="crt-panel">
           <h2 class="summary-title">Достижения зрителей</h2>
-          <p class="summary-sub">Выдаются за активность на стриме, мини-игры и секреты на сайте. Награда зачисляется на баланс.</p>
+          <p class="summary-sub">Открываются при входе через Twitch, получении наград за стрим, прохождении мини-игр и открытии Ретро Боксов.</p>
           <div id="viewer-ach-list" class="games-grid"></div>
         </div>
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: МИНИ-ИГРЫ -->
+    <!-- РАЗДЕЛ 3: МИНИ-ИГРЫ -->
     <section id="section-minigames" class="hidden">
       <div class="wood-frame">
+        <span class="rivet tl"></span><span class="rivet tr"></span>
+        <span class="rivet bl"></span><span class="rivet br"></span>
         <div class="crt-panel">
           <h2 class="summary-title">Мини-игра: «Угадай код картриджа»</h2>
-          <p class="summary-sub">Угадай трёхзначный код от 100 до 105 (подсказка: число чётное и больше 101). За победу: +150 📼 и +25 💎.</p>
+          <p class="summary-sub">Подбери трёхзначный код от 100 до 105 (подсказка: число чётное и больше 102). Награда за победу: +150 📼 и +25 💎.</p>
+
           <div class="form-grid" style="align-items: end; max-width: 460px;">
             <div class="field">
               <label for="guess-input">Код картриджа (100–105)</label>
-              <input id="guess-input" type="number" min="100" max="105" value="102" />
+              <input id="guess-input" class="mono" type="number" min="100" max="105" value="104" />
             </div>
             <button id="btn-guess" class="btn btn-green" type="button">Проверить код</button>
           </div>
-          <p id="guess-result" class="summary-sub" style="margin-top: 12px; font-weight: 700;"></p>
+          <p id="guess-result" class="summary-sub mono" style="margin-top: 12px; font-weight: 700;"></p>
         </div>
       </div>
     </section>
 
-    <!-- ВКЛАДКА 4: БОКСЫ И НАГРАДЫ -->
+    <!-- РАЗДЕЛ 4: БОКСЫ И НАГРАДЫ + ПРИМЕРОЧНАЯ + OBS ЧАТ -->
     <section id="section-boxes" class="hidden">
       <div class="wood-frame">
+        <span class="rivet tl"></span><span class="rivet tr"></span>
+        <span class="rivet bl"></span><span class="rivet br"></span>
         <div class="crt-panel">
-          <h2 class="summary-title">Награды и Ретро Бокс</h2>
-          <p class="summary-sub">Сначала забери награду за стрим-день, затем открой Ретро Бокс за 100 📼, чтобы выбить оформление профиля.</p>
+          <h2 class="summary-title">Награды, Ретро Бокс и OBS-чат</h2>
+          <p class="summary-sub">Забери +200 📼 за стрим-день, открой Ретро Бокс за 100 📼 и проверь свой фон в превью оверлея чата для OBS.</p>
 
           <div class="games-grid">
             <div class="game-card">
               <h3 class="game-name">Посещение стрим-дня</h3>
-              <p class="game-meta">Ежедневный бонус зрителя · +200 📼</p>
+              <p class="game-meta">Ежедневная награда зрителя · +200 📼</p>
               <button id="btn-claim-daily" class="btn btn-gold" type="button">Забрать +200 📼</button>
             </div>
 
             <div class="game-card">
               <h3 class="game-name">Ретро Бокс (100 📼)</h3>
-              <p class="game-meta">Выпадает случайный фон для карточки профиля</p>
+              <p class="game-meta">Открывает новый фон профиля (дубликат даёт +25 💎)</p>
               <button id="btn-open-box" class="btn btn-green" type="button">Открыть бокс за 100 📼</button>
-              <div id="box-drop-result" class="game-meta" style="color: var(--neon-green); font-weight: 700;"></div>
+              <div id="box-drop-result" class="game-meta mono" style="color: var(--neon-green); font-weight: 700;"></div>
+            </div>
+          </div>
+
+          <div class="obs-stage">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+              <div>
+                <div class="game-name" style="font-size: 16px;">📺 Предпросмотр виджета чата для OBS</div>
+                <div class="game-meta">Выбери надетый фон ниже и напиши тестовое сообщение</div>
+              </div>
+              <span class="badge mono" style="background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;">● OBS PREVIEW</span>
+            </div>
+
+            <div id="obs-chat-card" class="skin-preview skin-base">
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 4px;">
+                <span id="obs-author">Гость</span>
+                <span id="obs-skin-label" class="mono" style="opacity: 0.85;">Базовый CRT</span>
+              </div>
+              <div id="obs-message-text">Привет, bestrigyn! Тестирую свой фон в чате стрима!</div>
+            </div>
+
+            <div class="form-grid" style="align-items: end; margin-top: 12px;">
+              <div class="field">
+                <label for="obs-test-input">Текст сообщения для превью</label>
+                <input id="obs-test-input" type="text" maxlength="100" value="Привет, bestrigyn! Тестирую свой фон в чате стрима!" />
+              </div>
+              <div class="field">
+                <label for="obs-skin-select">Надетый фон</label>
+                <select id="obs-skin-select"></select>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ВКЛАДКА 5: МОЙ ПРОФИЛЬ -->
+    <!-- РАЗДЕЛ 5: МОЙ ПРОФИЛЬ -->
     <section id="section-profile" class="hidden">
       <div class="wood-frame">
+        <span class="rivet tl"></span><span class="rivet tr"></span>
+        <span class="rivet bl"></span><span class="rivet br"></span>
         <div class="crt-panel">
-          <h2 id="profile-title" class="summary-title">Гость (не авторизован)</h2>
-          <p id="profile-role" class="summary-sub">Войди через Twitch, чтобы закрепить прогресс за аккаунтом.</p>
-          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+            <div>
+              <h2 id="profile-title" class="summary-title">Гость (не авторизован)</h2>
+              <p id="profile-role" class="summary-sub">Нажми «Войти через Twitch», чтобы авторизоваться через Twitch OAuth.</p>
+            </div>
+            <a href="https://www.twitch.tv/bestrigyn" target="_blank" rel="noopener noreferrer" class="btn btn-twitch">
+              Канал bestrigyn на Twitch
+            </a>
+          </div>
+
+          <div class="mini-chips mono" style="margin-top: 14px;">
             <span class="chip">📼 Картриджи: <strong id="prof-cartridges">0</strong></span>
             <span class="chip">💎 Кристаллы: <strong id="prof-crystals">0</strong></span>
             <span class="chip">🎨 Активный фон: <strong id="prof-skin">Базовый CRT</strong></span>
           </div>
-          <div id="prof-inventory" class="mini-chips" style="margin-top: 12px;"></div>
+
+          <div id="prof-inventory" class="mini-chips" style="margin-top: 14px;"></div>
         </div>
       </div>
     </section>
 
-    <!-- ВКЛАДКА 6: АДМИНКА СОЗДАТЕЛЯ (ТОЛЬКО ДЛЯ bestrigyn) -->
+    <!-- РАЗДЕЛ 6: АДМИНКА СОЗДАТЕЛЯ (ТОЛЬКО ДЛЯ bestrigyn) -->
     <section id="section-admin" class="hidden">
       <div class="wood-frame">
+        <span class="rivet tl"></span><span class="rivet tr"></span>
+        <span class="rivet bl"></span><span class="rivet br"></span>
         <div class="crt-panel">
-          <h2 class="summary-title">Админка Создателя (bestrigyn)</h2>
-          <p class="summary-sub">Ключ RetroAchievements хранится только в локальном хранилище твоего браузера и не зашит в код.</p>
+          <h2 class="summary-title">👑 Админка Создателя (bestrigyn)</h2>
+          <p class="summary-sub">
+            Владелец канала: <strong>bestrigyn</strong>. Ключ RetroAchievements сохраняется только в <code>localStorage</code> твоего браузера и не вшит в исходный код.
+          </p>
 
           <div class="form-grid">
             <div class="field">
+              <label for="ra-username">Логин RetroAchievements</label>
+              <input id="ra-username" class="mono" type="text" value="bestrigyn" />
+            </div>
+            <div class="field">
               <label for="ra-api-key">RetroAchievements Web API Key (локально)</label>
-              <input id="ra-api-key" type="password" placeholder="Вставь ключ RA..." />
+              <input id="ra-api-key" class="mono" type="password" placeholder="Вставь ключ RA..." />
             </div>
             <div class="field">
               <label for="ra-game-id">Game ID в RetroAchievements</label>
-              <input id="ra-game-id" type="text" placeholder="Например: 1871" />
+              <input id="ra-game-id" class="mono" type="text" placeholder="Например: 1871" />
             </div>
             <div class="field">
               <label>&nbsp;</label>
-              <button id="btn-fetch-ra" class="btn btn-twitch" type="button">Подтянуть по Game ID (RA API)</button>
+              <button id="btn-fetch-ra" class="btn btn-twitch" type="button">Загрузить по Game ID</button>
             </div>
           </div>
 
-          <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.12); margin: 16px 0;" />
+          <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 18px 0;" />
 
-          <h3 class="game-name" style="font-size: 16px;">Добавить игру и отзыв вручную</h3>
+          <h3 class="game-name" style="font-size: 16px;">Добавить игру и отзыв на витрину</h3>
           <div class="form-grid">
             <div class="field">
-              <label for="g-title">Название игры</label>
+              <label for="g-title">Название игры *</label>
               <input id="g-title" type="text" placeholder="Sly Cooper and the Thievius Raccoonus" />
             </div>
             <div class="field">
@@ -761,11 +940,11 @@
             </div>
             <div class="field">
               <label for="g-date">Дата завершения</label>
-              <input id="g-date" type="text" placeholder="30.11.2026" />
+              <input id="g-date" class="mono" type="text" placeholder="05.12.2026" />
             </div>
             <div class="field">
               <label for="g-time">Время</label>
-              <input id="g-time" type="text" placeholder="18:58" />
+              <input id="g-time" class="mono" type="text" placeholder="18:58" />
             </div>
             <div class="field">
               <label for="g-hardcore">Режим</label>
@@ -776,23 +955,23 @@
             </div>
             <div class="field">
               <label for="g-cover">URL обложки (необязательно)</label>
-              <input id="g-cover" type="text" placeholder="https://..." />
+              <input id="g-cover" type="url" placeholder="https://..." />
             </div>
             <div class="field">
               <label for="g-fun">Удовольствие (0–10)</label>
-              <input id="g-fun" type="number" min="0" max="10" step="0.5" value="8" />
+              <input id="g-fun" class="mono" type="number" min="0" max="10" step="0.5" value="8" />
             </div>
             <div class="field">
               <label for="g-slog">Душность (0–10)</label>
-              <input id="g-slog" type="number" min="0" max="10" step="0.5" value="4" />
+              <input id="g-slog" class="mono" type="number" min="0" max="10" step="0.5" value="4" />
             </div>
             <div class="field">
               <label for="g-wow">Вау-фактор (0–10)</label>
-              <input id="g-wow" type="number" min="0" max="10" step="0.5" value="7.5" />
+              <input id="g-wow" class="mono" type="number" min="0" max="10" step="0.5" value="7.5" />
             </div>
             <div class="field">
               <label for="g-diff">Сложность (0–10)</label>
-              <input id="g-diff" type="number" min="0" max="10" step="0.5" value="6.5" />
+              <input id="g-diff" class="mono" type="number" min="0" max="10" step="0.5" value="6.5" />
             </div>
             <div class="field">
               <label for="g-hard-ach">Сложные ачивки (через запятую)</label>
@@ -810,115 +989,122 @@
           </div>
 
           <div style="margin-top: 14px;">
-            <button id="btn-add-game" class="btn btn-green" type="button">Опубликовать на витрине</button>
+            <button id="btn-add-game" class="btn btn-green" type="button">Опубликовать игру</button>
           </div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА АККАУНТА (2 АККАУНТА) -->
-  <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЙКИ TWITCH CLIENT ID ДЛЯ РЕАЛЬНОГО OAUTH -->
+  <div id="twitch-config-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="twitch-modal-title">
     <div class="modal-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <h3 id="auth-modal-title" class="game-name" style="font-size: 18px;">Вход через Twitch (выбор аккаунта)</h3>
-        <button id="btn-close-modal" class="btn btn-ghost" type="button">✕</button>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+        <h3 id="twitch-modal-title" class="game-name" style="font-size: 18px;">Реальный вход через Twitch OAuth</h3>
+        <button id="btn-close-twitch-modal" class="btn btn-ghost" type="button">✕</button>
       </div>
-      <p class="summary-sub" style="margin-bottom: 14px;">
-        Выбери аккаунт: Создатель открывает «Админку Создателя», обычный зритель работает без прав администратора.
+      <p class="summary-sub" style="margin-bottom: 12px;">
+        Сайт перенаправит тебя на <strong>id.twitch.tv/oauth2/authorize</strong> и получит реальный профиль через <strong>api.twitch.tv/helix/users</strong>. Если логин Twitch равен <strong>bestrigyn</strong> — откроется «Админка Создателя», любой другой зритель войдёт как обычный пользователь.
       </p>
-
-      <button id="login-creator" class="account-choice" type="button">
-        <div style="font-weight: 800; color: #c4b5fd;">👑 Создатель: bestrigyn</div>
-        <div class="game-meta">Канал twitch.tv/bestrigyn · Полный доступ к «Админке Создателя»</div>
-      </button>
-
-      <button id="login-viewer" class="account-choice" type="button">
-        <div style="font-weight: 800; color: var(--neon-green);">🎮 Обычный зритель: RetroViewer_99</div>
-        <div class="game-meta">Обычный пользователь · Без доступа к админке · Старт с 0 📼 и 0 💎</div>
-      </button>
-
-      <div class="field" style="margin-top: 8px;">
-        <label for="custom-viewer-nick">Или войди под другим ником зрителя</label>
-        <div style="display: flex; gap: 8px;">
-          <input id="custom-viewer-nick" type="text" placeholder="Введи ник зрителя..." />
-          <button id="login-custom" class="btn btn-twitch" type="button">Войти</button>
-        </div>
+      <p class="summary-sub" style="margin-bottom: 12px;">
+        Redirect URL для приложения на <code>dev.twitch.tv/console</code>:
+        <br />
+        <code id="twitch-redirect-preview" class="mono" style="color: var(--neon-green); word-break: break-all;"></code>
+      </p>
+      <div class="field">
+        <label for="twitch-client-id-input">Twitch Client ID</label>
+        <input id="twitch-client-id-input" class="mono" type="text" placeholder="Вставь Client ID с dev.twitch.tv/console" />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+        <button id="btn-cancel-twitch" class="btn btn-ghost" type="button">Отмена</button>
+        <button id="btn-start-twitch-oauth" class="btn btn-twitch" type="button">Перейти на Twitch</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "bestrigyn_portal_v1";
+      "use strict";
 
-      const defaultSkins = [
-        "Базовый CRT",
-        "Green Hills",
-        "Tornado",
-        "Jungle",
-        "Castle"
+      const STORAGE_KEY = "bestrigyn_portal_v2";
+      const CREATOR_LOGIN = "bestrigyn";
+      // При необходимости можно указать свой Client ID по умолчанию или ввести его в модальном окне
+      const DEFAULT_TWITCH_CLIENT_ID = "";
+
+      const SKINS = [
+        { id: "Базовый CRT", css: "skin-base" },
+        { id: "Green Hills", css: "skin-greenhills" },
+        { id: "Tornado", css: "skin-tornado" },
+        { id: "Jungle", css: "skin-jungle" },
+        { id: "Castle", css: "skin-castle" }
       ];
 
-      const defaultViewerAchievements = [
-        { id: "v1", title: "Первый шаг", desc: "Забери награду за стрим-день", rewardC: 50, rewardD: 0 },
-        { id: "v2", title: "Взломщик кода", desc: "Угадай код картриджа в мини-игре", rewardC: 150, rewardD: 25 },
-        { id: "v3", title: "Коллекционер боксов", desc: "Открой первый Ретро Бокс", rewardC: 0, rewardD: 15 }
+      const VIEWER_ACHIEVEMENTS = [
+        { id: "v_login", title: "В эфире через Twitch", desc: "Авторизуйся через реальный аккаунт Twitch", c: 0, d: 0 },
+        { id: "v_daily", title: "Постоянный зритель", desc: "Забери награду за посещение стрим-дня", c: 50, d: 0 },
+        { id: "v_game", title: "Взломщик кода", desc: "Угадай верный код картриджа в мини-игре", c: 150, d: 25 },
+        { id: "v_box", title: "Охотник за фонами", desc: "Открой свой первый Ретро Бокс", c: 0, d: 15 }
       ];
 
-      const defaultState = {
-        theme: "dark",
-        activeTab: "completed",
-        currentUser: null, // null | { login: "bestrigyn", role: "creator" } | { login: "RetroViewer_99", role: "viewer" }
-        raApiKey: "",
-        games: [
-          {
-            id: "g1",
-            title: "Sly Cooper and the Thievius Raccoonus",
-            platform: "PS2 · 2002",
-            date: "30.11.2026",
-            time: "18:58",
-            hardcore: true,
-            cover: "",
-            fun: 8.5,
-            slog: 4.0,
-            wow: 7.5,
-            diff: 6.5,
-            hardAch: ["A Speedy Approach", "One Percent Jaunt", "Hackerman"],
-            easyAch: ["Want One?", "Sly Cooper Is The Best"],
-            review: "Отличный коллектатон в духе ретро-платформеров: приятная механика уклонений, таймеры на уровнях местами заставляют попотеть, но в целом проходится бодро."
+      function makeDefaultAccount() {
+        return {
+          cartridges: 0,
+          crystals: 0,
+          claimedDays: [],
+          unlockedAch: [],
+          inventory: ["Базовый CRT"],
+          activeSkin: "Базовый CRT"
+        };
+      }
+
+      function makeDefaultState() {
+        return {
+          theme: "dark",
+          activeTab: "completed",
+          twitchClientId: DEFAULT_TWITCH_CLIENT_ID,
+          raUsername: "bestrigyn",
+          raApiKey: "",
+          currentUser: null, // { id, login, displayName, avatar, isCreator }
+          games: [
+            {
+              id: "g_sly1",
+              title: "Sly Cooper and the Thievius Raccoonus",
+              platform: "PS2 · 2002",
+              date: "30.11.2026",
+              time: "18:58",
+              hardcore: true,
+              cover: "",
+              fun: 8.5,
+              slog: 4.0,
+              wow: 7.5,
+              diff: 6.5,
+              hardAch: ["A Speedy Approach", "One Percent Jaunt", "Hackerman"],
+              easyAch: ["Want One?", "Sly Cooper Is The Best"],
+              review: "Отличный коллектатон в духе ретро-платформеров: приятная механика уклонений, таймеры на уровнях местами заставляют попотеть, но в целом проходится бодро."
+            }
+          ],
+          accounts: {
+            bestrigyn: makeDefaultAccount()
           }
-        ],
-        accounts: {
-          bestrigyn: {
-            cartridges: 0,
-            crystals: 0,
-            claimedDays: [],
-            unlockedAch: [],
-            inventory: ["Базовый CRT"],
-            activeSkin: "Базовый CRT"
-          },
-          RetroViewer_99: {
-            cartridges: 0,
-            crystals: 0,
-            claimedDays: [],
-            unlockedAch: [],
-            inventory: ["Базовый CRT"],
-            activeSkin: "Базовый CRT"
-          }
-        }
-      };
+        };
+      }
 
       function loadState() {
+        const base = makeDefaultState();
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(defaultState);
+          if (!raw) return base;
           const parsed = JSON.parse(raw);
-          return Object.assign(structuredClone(defaultState), parsed);
-        } catch (err) {
-          return structuredClone(defaultState);
+          return {
+            ...base,
+            ...parsed,
+            games: Array.isArray(parsed.games) ? parsed.games : base.games,
+            accounts: parsed.accounts && typeof parsed.accounts === "object" ? parsed.accounts : base.accounts
+          };
+        } catch (_err) {
+          return base;
         }
       }
 
@@ -927,52 +1113,171 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.warn("Storage write warning:", err);
+        } catch (_err) {
+          // Игнорируем ошибку квоты хранилища
         }
       }
 
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
         clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+        showToast._timer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2800);
       }
 
-      function getActiveAccount() {
-        if (!state.currentUser) {
-          return { cartridges: 0, crystals: 0, claimedDays: [], unlockedAch: [], inventory: ["Базовый CRT"], activeSkin: "Базовый CRT" };
-        }
-        const login = state.currentUser.login;
-        if (!state.accounts[login]) {
-          state.accounts[login] = {
-            cartridges: 0,
-            crystals: 0,
-            claimedDays: [],
-            unlockedAch: [],
-            inventory: ["Базовый CRT"],
-            activeSkin: "Базовый CRT"
-          };
-        }
-        return state.accounts[login];
-      }
-
-      function calcScore(g) {
-        const nums = [Number(g.fun) || 0, Number(g.slog) || 0, Number(g.wow) || 0, Number(g.diff) || 0];
-        return (nums.reduce((a, b) => a + b, 0) / 4).toFixed(1).replace(".", ",");
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
+      function escapeHtml(value) {
+        return String(value ?? "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
       }
 
+      function getRedirectUri() {
+        return window.location.origin + window.location.pathname;
+      }
+
+      function isCreatorUser() {
+        return Boolean(
+          state.currentUser &&
+          String(state.currentUser.login || "").toLowerCase() === CREATOR_LOGIN
+        );
+      }
+
+      function getActiveAccount() {
+        if (!state.currentUser || !state.currentUser.login) {
+          return makeDefaultAccount();
+        }
+        const key = String(state.currentUser.login).toLowerCase();
+        if (!state.accounts[key]) {
+          state.accounts[key] = makeDefaultAccount();
+        }
+        return state.accounts[key];
+      }
+
+      function unlockAchievement(achId) {
+        if (!state.currentUser) return;
+        const acc = getActiveAccount();
+        if (acc.unlockedAch.includes(achId)) return;
+        const def = VIEWER_ACHIEVEMENTS.find((a) => a.id === achId);
+        if (!def) return;
+        acc.unlockedAch.push(achId);
+        acc.cartridges += def.c;
+        acc.crystals += def.d;
+        saveState();
+        showToast("Открыто достижение: " + def.title);
+      }
+
+      // Обработка возврата с Twitch OAuth Implicit Grant (#access_token=...)
+      async function handleTwitchOAuthCallback() {
+        const hash = window.location.hash || "";
+        if (!hash.includes("access_token=")) return;
+
+        const params = new URLSearchParams(hash.replace(/^#/, ""));
+        const token = params.get("access_token");
+        const returnedState = params.get("state");
+        const expectedState = sessionStorage.getItem("twitch_oauth_state");
+
+        // Очищаем hash из адресной строки
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+
+        if (!token) return;
+        if (expectedState && returnedState && returnedState !== expectedState) {
+          showToast("Ошибка проверки состояния Twitch OAuth");
+          return;
+        }
+
+        const clientId = (state.twitchClientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
+        if (!clientId) {
+          showToast("Не найден Twitch Client ID для запроса профиля");
+          return;
+        }
+
+        try {
+          const resp = await fetch("https://api.twitch.tv/helix/users", {
+            headers: {
+              "Authorization": "Bearer " + token,
+              "Client-Id": clientId
+            }
+          });
+          if (!resp.ok) {
+            throw new Error("HTTP " + resp.status);
+          }
+          const json = await resp.json();
+          const user = json && Array.isArray(json.data) ? json.data[0] : null;
+          if (!user || !user.login) {
+            throw new Error("Пустой профиль Twitch");
+          }
+
+          const loginLower = String(user.login).toLowerCase();
+          state.currentUser = {
+            id: user.id,
+            login: loginLower,
+            displayName: user.display_name || user.login,
+            avatar: user.profile_image_url || "",
+            isCreator: loginLower === CREATOR_LOGIN
+          };
+
+          if (!state.accounts[loginLower]) {
+            state.accounts[loginLower] = makeDefaultAccount();
+          }
+
+          unlockAchievement("v_login");
+          saveState();
+          renderAll();
+          showToast(
+            state.currentUser.isCreator
+              ? "Вход выполнен как Создатель: " + state.currentUser.displayName
+              : "Вход выполнен через Twitch: " + state.currentUser.displayName
+          );
+        } catch (_err) {
+          showToast("Не удалось получить профиль Twitch через Helix API");
+        }
+      }
+
+      function startTwitchOAuth(clientId) {
+        const cleanId = String(clientId || "").trim();
+        if (!cleanId) {
+          showToast("Введите Twitch Client ID");
+          return;
+        }
+        state.twitchClientId = cleanId;
+        saveState();
+
+        const oauthState = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        sessionStorage.setItem("twitch_oauth_state", oauthState);
+
+        const authUrl = new URL("https://id.twitch.tv/oauth2/authorize");
+        authUrl.searchParams.set("client_id", cleanId);
+        authUrl.searchParams.set("redirect_uri", getRedirectUri());
+        authUrl.searchParams.set("response_type", "token");
+        authUrl.searchParams.set("scope", "user:read:email");
+        authUrl.searchParams.set("state", oauthState);
+
+        window.location.href = authUrl.toString();
+      }
+
+      function logoutUser() {
+        state.currentUser = null;
+        if (state.activeTab === "admin") {
+          state.activeTab = "completed";
+        }
+        saveState();
+        renderAll();
+        showToast("Выход из аккаунта Twitch выполнен");
+      }
+
+      function calcGameScore(g) {
+        const vals = [Number(g.fun) || 0, Number(g.slog) || 0, Number(g.wow) || 0, Number(g.diff) || 0];
+        const avg = vals.reduce((a, b) => a + b, 0) / 4;
+        return avg.toFixed(1).replace(".", ",");
+      }
+
       function renderHeaderAndAuth() {
-        const isCreator = state.currentUser && state.currentUser.role === "creator";
+        const creator = isCreatorUser();
         const acc = getActiveAccount();
 
         document.body.classList.toggle("light-theme", state.theme === "light");
@@ -982,20 +1287,35 @@
         document.getElementById("bal-cartridges").textContent = acc.cartridges;
         document.getElementById("bal-crystals").textContent = acc.crystals;
 
-        const authBtn = document.getElementById("btn-open-auth");
+        const badge = document.getElementById("auth-user-badge");
+        const avatarEl = document.getElementById("auth-user-avatar");
+        const nameEl = document.getElementById("auth-user-name");
+        const twitchBtn = document.getElementById("btn-twitch-oauth");
+        const twitchBtnLabel = document.getElementById("btn-twitch-label");
         const logoutBtn = document.getElementById("btn-logout");
         const adminTabBtn = document.getElementById("btn-tab-admin");
 
         if (state.currentUser) {
-          document.getElementById("auth-label").textContent =
-            (isCreator ? "👑 " : "🎮 ") + state.currentUser.login;
+          badge.classList.remove("hidden");
+          nameEl.textContent = (creator ? "👑 " : "") + (state.currentUser.displayName || state.currentUser.login);
+          if (state.currentUser.avatar) {
+            avatarEl.src = state.currentUser.avatar;
+            avatarEl.alt = state.currentUser.displayName || state.currentUser.login;
+            avatarEl.classList.remove("hidden");
+          } else {
+            avatarEl.classList.add("hidden");
+          }
+          twitchBtnLabel.textContent = "Сменить Twitch";
           logoutBtn.classList.remove("hidden");
         } else {
-          document.getElementById("auth-label").textContent = "Войти через Twitch";
+          badge.classList.add("hidden");
+          twitchBtnLabel.textContent = "Войти через Twitch";
           logoutBtn.classList.add("hidden");
         }
 
-        if (isCreator) {
+        twitchBtn.classList.remove("hidden");
+
+        if (creator) {
           adminTabBtn.classList.remove("hidden");
         } else {
           adminTabBtn.classList.add("hidden");
@@ -1011,10 +1331,10 @@
         });
 
         const sections = ["completed", "viewers", "minigames", "boxes", "profile", "admin"];
-        sections.forEach((sec) => {
-          const el = document.getElementById("section-" + sec);
-          if (el) {
-            el.classList.toggle("hidden", state.activeTab !== sec);
+        sections.forEach((name) => {
+          const sec = document.getElementById("section-" + name);
+          if (sec) {
+            sec.classList.toggle("hidden", state.activeTab !== name);
           }
         });
       }
@@ -1024,9 +1344,8 @@
         const hardcoreCount = games.filter((g) => Boolean(g.hardcore)).length;
         const avgNum = games.length
           ? (
-              games.reduce((sum, g) => {
-                const s = (Number(g.fun) + Number(g.slog) + Number(g.wow) + Number(g.diff)) / 4;
-                return sum + s;
+              games.reduce((acc, g) => {
+                return acc + ((Number(g.fun) || 0) + (Number(g.slog) || 0) + (Number(g.wow) || 0) + (Number(g.diff) || 0)) / 4;
               }, 0) / games.length
             )
               .toFixed(1)
@@ -1037,45 +1356,48 @@
         document.getElementById("stat-avg").textContent = avgNum;
         document.getElementById("stat-hardcore").textContent = hardcoreCount;
 
-        const isCreator = state.currentUser && state.currentUser.role === "creator";
+        const creator = isCreatorUser();
         const listEl = document.getElementById("games-list");
 
         if (!games.length) {
-          listEl.innerHTML = '<div class="crt-panel"><p class="summary-sub">Пока нет добавленных игр.</p></div>';
+          listEl.innerHTML = '<div class="crt-panel"><p class="summary-sub">Список пройденных игр пока пуст.</p></div>';
           return;
         }
 
         listEl.innerHTML = games
           .map((g) => {
-            const score = calcScore(g);
-            const hardItems = (g.hardAch || []).filter(Boolean).map((a) => `<li>${escapeHtml(a)}</li>`).join("") || "<li>—</li>";
-            const easyItems = (g.easyAch || []).filter(Boolean).map((a) => `<li>${escapeHtml(a)}</li>`).join("") || "<li>—</li>";
-            const coverSrc = g.cover && /^https?:\/\//i.test(g.cover) ? escapeHtml(g.cover) : "";
+            const score = calcGameScore(g);
+            const hardList = (g.hardAch || []).filter(Boolean).map((a) => `<li>${escapeHtml(a)}</li>`).join("") || "<li>—</li>";
+            const easyList = (g.easyAch || []).filter(Boolean).map((a) => `<li>${escapeHtml(a)}</li>`).join("") || "<li>—</li>";
+            const validCover = g.cover && /^https?:\/\//i.test(g.cover) ? escapeHtml(g.cover) : "";
 
             return `
-              <article class="game-card" data-game-id="${escapeHtml(g.id)}">
+              <article class="game-card">
+                <span class="rivet tl"></span><span class="rivet tr"></span>
+                <span class="rivet bl"></span><span class="rivet br"></span>
+
                 <div class="game-top">
                   <div>
                     <h3 class="game-name">${escapeHtml(g.title)}</h3>
-                    <div class="game-meta">${escapeHtml(g.platform)}</div>
+                    <div class="game-meta">${escapeHtml(g.platform || "RetroAchievements")}</div>
                   </div>
-                  ${isCreator ? `<button class="btn btn-danger btn-del-game" data-id="${escapeHtml(g.id)}" type="button">Удалить</button>` : ""}
+                  ${creator ? `<button class="btn btn-danger btn-delete-game" data-id="${escapeHtml(g.id)}" type="button">Удалить</button>` : ""}
                 </div>
 
                 <div class="game-screen">
                   ${
-                    coverSrc
-                      ? `<img class="game-thumb" src="${coverSrc}" alt="${escapeHtml(g.title)}" />`
-                      : `<div class="game-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--neon-green);">RA</div>`
+                    validCover
+                      ? `<img class="game-thumb" src="${validCover}" alt="${escapeHtml(g.title)}" />`
+                      : `<div class="game-thumb mono">RA</div>`
                   }
                   <div>
-                    ${g.hardcore ? `<span class="pill-hardcore">Hardcore</span>` : `<span class="chip">Softcore</span>`}
-                    <div class="mini-chips">
-                      <span class="chip">ЗАВЕРШЕНО: <strong>${escapeHtml(g.date || "—")}</strong></span>
+                    ${g.hardcore ? `<span class="pill-hardcore">Hardcore</span>` : `<span class="pill-softcore">Softcore</span>`}
+                    <div class="mini-chips mono">
+                      <span class="chip">ДАТА: <strong>${escapeHtml(g.date || "—")}</strong></span>
                       <span class="chip">ВРЕМЯ: <strong>${escapeHtml(g.time || "—")}</strong></span>
                     </div>
                   </div>
-                  <div class="score-box">
+                  <div class="score-box mono">
                     <div class="score-sub">ОЦЕНКА</div>
                     <div class="score-num">${score}</div>
                     <div class="score-sub">/10</div>
@@ -1084,18 +1406,18 @@
 
                 <div class="ach-columns">
                   <div>
-                    <strong style="color:#fbbf24;">• СЛОЖНЫЕ</strong>
-                    <ol class="ach-list">${hardItems}</ol>
+                    <strong style="color: #fbbf24;">• СЛОЖНЫЕ</strong>
+                    <ol class="ach-list">${hardList}</ol>
                   </div>
                   <div>
-                    <strong style="color:var(--neon-green);">• ЛЁГКИЕ</strong>
-                    <ol class="ach-list">${easyItems}</ol>
+                    <strong style="color: var(--neon-green);">• ЛЁГКИЕ</strong>
+                    <ol class="ach-list">${easyList}</ol>
                   </div>
                 </div>
 
                 <div class="review-box">
-                  <div>${escapeHtml(g.review || "Отзыв пока не добавлен.")}</div>
-                  <div class="criteria-grid">
+                  <div>${escapeHtml(g.review || "Отзыв не указан.")}</div>
+                  <div class="criteria-grid mono">
                     <div>УДОВОЛЬСТВИЕ: <strong>${Number(g.fun || 0)}/10</strong></div>
                     <div>ДУШНОСТЬ: <strong>${Number(g.slog || 0)}/10</strong></div>
                     <div>ВАУ-ФАКТОР: <strong>${Number(g.wow || 0)}/10</strong></div>
@@ -1107,80 +1429,85 @@
           })
           .join("");
 
-        listEl.querySelectorAll(".btn-del-game").forEach((btn) => {
+        listEl.querySelectorAll(".btn-delete-game").forEach((btn) => {
           btn.addEventListener("click", () => {
-            if (!isCreator) return;
+            if (!isCreatorUser()) return;
             const id = btn.getAttribute("data-id");
             state.games = state.games.filter((item) => item.id !== id);
             saveState();
-            renderAll();
+            renderGames();
             showToast("Карточка игры удалена");
           });
         });
       }
 
-      function unlockViewerAch(achId) {
-        if (!state.currentUser) return;
-        const acc = getActiveAccount();
-        if (acc.unlockedAch.includes(achId)) return;
-        const ach = defaultViewerAchievements.find((a) => a.id === achId);
-        if (!ach) return;
-        acc.unlockedAch.push(achId);
-        acc.cartridges += ach.rewardC;
-        acc.crystals += ach.rewardD;
-        saveState();
-        showToast(`Ачивка «${ach.title}» разблокирована!`);
-      }
-
-      function renderViewersTab() {
+      function renderViewerAchievements() {
         const acc = getActiveAccount();
         const wrap = document.getElementById("viewer-ach-list");
-        wrap.innerHTML = defaultViewerAchievements
-          .map((a) => {
-            const done = acc.unlockedAch.includes(a.id);
-            return `
-              <div class="game-card">
-                <h3 class="game-name">${done ? "✅ " : "🔒 "}${escapeHtml(a.title)}</h3>
-                <p class="game-meta">${escapeHtml(a.desc)}</p>
-                <div class="mini-chips">
-                  ${a.rewardC ? `<span class="chip">+${a.rewardC} 📼</span>` : ""}
-                  ${a.rewardD ? `<span class="chip">+${a.rewardD} 💎</span>` : ""}
-                </div>
+        wrap.innerHTML = VIEWER_ACHIEVEMENTS.map((ach) => {
+          const unlocked = acc.unlockedAch.includes(ach.id);
+          return `
+            <div class="game-card">
+              <h3 class="game-name">${unlocked ? "✅ " : "🔒 "}${escapeHtml(ach.title)}</h3>
+              <p class="game-meta">${escapeHtml(ach.desc)}</p>
+              <div class="mini-chips mono">
+                ${ach.c ? `<span class="chip">+${ach.c} 📼</span>` : ""}
+                ${ach.d ? `<span class="chip">+${ach.d} 💎</span>` : ""}
+                <span class="chip">${unlocked ? "Получено" : "Не открыто"}</span>
               </div>
-            `;
-          })
-          .join("");
+            </div>
+          `;
+        }).join("");
       }
 
-      function renderProfileTab() {
+      function renderObsAndProfile() {
         const acc = getActiveAccount();
+        const inv = Array.isArray(acc.inventory) && acc.inventory.length ? acc.inventory : ["Базовый CRT"];
+        const activeSkinName = inv.includes(acc.activeSkin) ? acc.activeSkin : inv[0];
+        acc.activeSkin = activeSkinName;
+
+        const skinObj = SKINS.find((s) => s.id === activeSkinName) || SKINS[0];
+        const displayName = state.currentUser ? (state.currentUser.displayName || state.currentUser.login) : "Гость";
+        const msgVal = document.getElementById("obs-test-input").value || "Привет, bestrigyn!";
+
+        const obsCard = document.getElementById("obs-chat-card");
+        obsCard.className = "skin-preview " + skinObj.css;
+        document.getElementById("obs-author").textContent = displayName;
+        document.getElementById("obs-skin-label").textContent = activeSkinName;
+        document.getElementById("obs-message-text").textContent = msgVal;
+
+        const selectEl = document.getElementById("obs-skin-select");
+        selectEl.innerHTML = inv
+          .map((s) => `<option value="${escapeHtml(s)}" ${s === activeSkinName ? "selected" : ""}>${escapeHtml(s)}</option>`)
+          .join("");
+
         const titleEl = document.getElementById("profile-title");
         const roleEl = document.getElementById("profile-role");
 
         if (!state.currentUser) {
           titleEl.textContent = "Гость (не авторизован)";
-          roleEl.textContent = "Нажми «Войти через Twitch» вверху, чтобы выбрать аккаунт.";
-        } else if (state.currentUser.role === "creator") {
-          titleEl.textContent = `👑 ${state.currentUser.login}`;
-          roleEl.textContent = "Аккаунт Создателя · Доступна «Админка Создателя»";
+          roleEl.textContent = "Нажми «Войти через Twitch», чтобы войти через Twitch OAuth.";
+        } else if (isCreatorUser()) {
+          titleEl.textContent = "👑 " + displayName;
+          roleEl.textContent = "Аккаунт Создателя канала bestrigyn · Доступна «Админка Создателя»";
         } else {
-          titleEl.textContent = `🎮 ${state.currentUser.login}`;
-          roleEl.textContent = "Обычный зритель · Без прав администратора";
+          titleEl.textContent = "🎮 " + displayName;
+          roleEl.textContent = "Аккаунт зрителя Twitch · Обычные права пользователя без админки";
         }
 
         document.getElementById("prof-cartridges").textContent = acc.cartridges;
         document.getElementById("prof-crystals").textContent = acc.crystals;
-        document.getElementById("prof-skin").textContent = acc.activeSkin || "Базовый CRT";
+        document.getElementById("prof-skin").textContent = activeSkinName;
 
         const invEl = document.getElementById("prof-inventory");
-        invEl.innerHTML = (acc.inventory || ["Базовый CRT"])
-          .map((skin) => {
-            const active = acc.activeSkin === skin;
-            return `<button class="btn ${active ? "btn-green" : "btn-ghost"} btn-equip" data-skin="${escapeHtml(skin)}" type="button">${active ? "✓ " : ""}${escapeHtml(skin)}</button>`;
+        invEl.innerHTML = inv
+          .map((s) => {
+            const isActive = s === activeSkinName;
+            return `<button class="btn ${isActive ? "btn-green" : "btn-ghost"} btn-equip-skin" data-skin="${escapeHtml(s)}" type="button">${isActive ? "✓ " : ""}${escapeHtml(s)}</button>`;
           })
           .join("");
 
-        invEl.querySelectorAll(".btn-equip").forEach((btn) => {
+        invEl.querySelectorAll(".btn-equip-skin").forEach((btn) => {
           btn.addEventListener("click", () => {
             if (!state.currentUser) {
               showToast("Сначала войди через Twitch");
@@ -1188,27 +1515,32 @@
             }
             acc.activeSkin = btn.getAttribute("data-skin");
             saveState();
-            renderProfileTab();
-            showToast(`Надет фон: ${acc.activeSkin}`);
+            renderObsAndProfile();
+            showToast("Надет фон: " + acc.activeSkin);
           });
         });
+      }
+
+      function renderAdminInputs() {
+        document.getElementById("ra-username").value = state.raUsername || "bestrigyn";
+        document.getElementById("ra-api-key").value = state.raApiKey || "";
       }
 
       function renderAll() {
         renderHeaderAndAuth();
         renderTabs();
         renderGames();
-        renderViewersTab();
-        renderProfileTab();
-        document.getElementById("ra-api-key").value = state.raApiKey || "";
+        renderViewerAchievements();
+        renderObsAndProfile();
+        renderAdminInputs();
       }
 
-      // События навигации и темы
+      // Навигация и тема
       document.querySelectorAll("[data-tab]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const target = btn.getAttribute("data-tab");
-          if (target === "admin" && (!state.currentUser || state.currentUser.role !== "creator")) {
-            showToast("Доступно только для аккаунта bestrigyn");
+          if (target === "admin" && !isCreatorUser()) {
+            showToast("Доступ запрещён: админка только для bestrigyn");
             return;
           }
           state.activeTab = target;
@@ -1229,60 +1561,39 @@
         renderHeaderAndAuth();
       });
 
-      // Модалка входа в 2 аккаунта
-      const modal = document.getElementById("auth-modal");
-      document.getElementById("btn-open-auth").addEventListener("click", () => {
-        modal.classList.add("open");
-      });
-      document.getElementById("btn-close-modal").addEventListener("click", () => {
-        modal.classList.remove("open");
-      });
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.classList.remove("open");
-      });
-
-      function loginAs(login, role) {
-        state.currentUser = { login, role };
-        if (!state.accounts[login]) {
-          state.accounts[login] = {
-            cartridges: 0,
-            crystals: 0,
-            claimedDays: [],
-            unlockedAch: [],
-            inventory: ["Базовый CRT"],
-            activeSkin: "Базовый CRT"
-          };
-        }
-        saveState();
-        modal.classList.remove("open");
-        renderAll();
-        showToast(`Вход выполнен: ${login}`);
-      }
-
-      document.getElementById("login-creator").addEventListener("click", () => {
-        loginAs("bestrigyn", "creator");
-      });
-
-      document.getElementById("login-viewer").addEventListener("click", () => {
-        loginAs("RetroViewer_99", "viewer");
-      });
-
-      document.getElementById("login-custom").addEventListener("click", () => {
-        const nick = document.getElementById("custom-viewer-nick").value.trim();
-        if (!nick) {
-          showToast("Введи ник зрителя");
+      // Модальное окно Twitch OAuth
+      const twitchModal = document.getElementById("twitch-config-modal");
+      document.getElementById("btn-twitch-oauth").addEventListener("click", () => {
+        const savedId = (state.twitchClientId || DEFAULT_TWITCH_CLIENT_ID || "").trim();
+        if (savedId) {
+          startTwitchOAuth(savedId);
           return;
         }
-        const normalized = nick.toLowerCase() === "bestrigyn" ? "bestrigyn_fan" : nick;
-        loginAs(normalized, "viewer");
+        document.getElementById("twitch-redirect-preview").textContent = getRedirectUri();
+        document.getElementById("twitch-client-id-input").value = "";
+        twitchModal.classList.add("open");
       });
 
-      document.getElementById("btn-logout").addEventListener("click", () => {
-        state.currentUser = null;
-        saveState();
-        renderAll();
-        showToast("Выход выполнен");
+      document.getElementById("btn-close-twitch-modal").addEventListener("click", () => {
+        twitchModal.classList.remove("open");
       });
+
+      document.getElementById("btn-cancel-twitch").addEventListener("click", () => {
+        twitchModal.classList.remove("open");
+      });
+
+      twitchModal.addEventListener("click", (e) => {
+        if (e.target === twitchModal) {
+          twitchModal.classList.remove("open");
+        }
+      });
+
+      document.getElementById("btn-start-twitch-oauth").addEventListener("click", () => {
+        const inputVal = document.getElementById("twitch-client-id-input").value.trim();
+        startTwitchOAuth(inputVal);
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", logoutUser);
 
       // Награды и Ретро Бокс
       document.getElementById("btn-claim-daily").addEventListener("click", () => {
@@ -1293,15 +1604,15 @@
         const today = new Date().toISOString().slice(0, 10);
         const acc = getActiveAccount();
         if (acc.claimedDays.includes(today)) {
-          showToast("Награда за сегодня уже забрана");
+          showToast("Награда за стрим-день уже получена");
           return;
         }
         acc.claimedDays.push(today);
         acc.cartridges += 200;
-        unlockViewerAch("v1");
+        unlockAchievement("v_daily");
         saveState();
         renderAll();
-        showToast("Получено +200 📼");
+        showToast("Зачислено +200 📼");
       });
 
       document.getElementById("btn-open-box").addEventListener("click", () => {
@@ -1315,18 +1626,35 @@
           return;
         }
         acc.cartridges -= 100;
-        const pool = defaultSkins.filter((s) => s !== "Базовый CRT");
-        const dropped = pool[Math.floor(Math.random() * pool.length)];
-        if (!acc.inventory.includes(dropped)) {
-          acc.inventory.push(dropped);
+        const pool = SKINS.filter((s) => s.id !== "Базовый CRT");
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const isNew = !acc.inventory.includes(pick.id);
+        if (isNew) {
+          acc.inventory.push(pick.id);
+          acc.activeSkin = pick.id;
         } else {
-          acc.crystals += 15;
+          acc.crystals += 25;
         }
-        unlockViewerAch("v3");
+        unlockAchievement("v_box");
         saveState();
         renderAll();
-        document.getElementById("box-drop-result").textContent = `Выпало: ${dropped}`;
-        showToast(`Из бокса выпал фон: ${dropped}`);
+        document.getElementById("box-drop-result").textContent = isNew
+          ? "Новый фон: " + pick.id + " (надет автоматически)"
+          : "Дубликат «" + pick.id + "» -> +25 💎";
+        showToast(isNew ? "Выпал фон: " + pick.id : "Дубликат -> +25 💎");
+      });
+
+      document.getElementById("obs-test-input").addEventListener("input", renderObsAndProfile);
+      document.getElementById("obs-skin-select").addEventListener("change", (e) => {
+        if (!state.currentUser) {
+          showToast("Сначала войди через Twitch");
+          renderObsAndProfile();
+          return;
+        }
+        const acc = getActiveAccount();
+        acc.activeSkin = e.target.value;
+        saveState();
+        renderObsAndProfile();
       });
 
       // Мини-игра
@@ -1335,60 +1663,78 @@
           showToast("Сначала войди через Twitch");
           return;
         }
-        const val = Number(document.getElementById("guess-input").value);
-        const resEl = document.getElementById("guess-result");
-        if (val === 104) {
+        const guess = Number(document.getElementById("guess-input").value);
+        const out = document.getElementById("guess-result");
+        if (guess === 104) {
           const acc = getActiveAccount();
           acc.cartridges += 150;
           acc.crystals += 25;
-          unlockViewerAch("v2");
+          unlockAchievement("v_game");
           saveState();
           renderAll();
-          resEl.style.color = "var(--neon-green)";
-          resEl.textContent = "Верно! Код 104 — начислено +150 📼 и +25 💎.";
+          out.style.color = "var(--neon-green)";
+          out.textContent = "Верно! Код 104 — начислено +150 📼 и +25 💎.";
         } else {
-          resEl.style.color = "#fbbf24";
-          resEl.textContent = "Не угадал! Попробуй ещё (чётное число от 102 до 104).";
+          out.style.color = "#fbbf24";
+          out.textContent = "Неверный код. Подсказка: чётное число больше 102.";
         }
       });
 
-      // Админка: сохранение ключа и добавление игры
+      // Админка Создателя (только bestrigyn)
+      document.getElementById("ra-username").addEventListener("change", (e) => {
+        if (!isCreatorUser()) return;
+        state.raUsername = e.target.value.trim() || "bestrigyn";
+        saveState();
+      });
+
       document.getElementById("ra-api-key").addEventListener("change", (e) => {
-        if (!state.currentUser || state.currentUser.role !== "creator") return;
+        if (!isCreatorUser()) return;
         state.raApiKey = e.target.value.trim();
         saveState();
         showToast("Ключ RA сохранён локально");
       });
 
       document.getElementById("btn-fetch-ra").addEventListener("click", async () => {
-        if (!state.currentUser || state.currentUser.role !== "creator") return;
+        if (!isCreatorUser()) return;
+        const user = (document.getElementById("ra-username").value || "bestrigyn").trim();
         const key = document.getElementById("ra-api-key").value.trim();
         const gid = document.getElementById("ra-game-id").value.trim();
         if (!key || !gid) {
           showToast("Укажи RA API Key и Game ID");
           return;
         }
+        state.raUsername = user;
         state.raApiKey = key;
         saveState();
+
         try {
-          const url = `https://retroachievements.org/API/API_GetGame.php?z=bestrigyn&y=${encodeURIComponent(key)}&i=${encodeURIComponent(gid)}`;
+          const url =
+            "https://retroachievements.org/API/API_GetGame.php?z=" +
+            encodeURIComponent(user) +
+            "&y=" +
+            encodeURIComponent(key) +
+            "&i=" +
+            encodeURIComponent(gid);
           const resp = await fetch(url);
           if (!resp.ok) throw new Error("HTTP " + resp.status);
           const data = await resp.json();
           if (data.Title) document.getElementById("g-title").value = data.Title;
-          if (data.ConsoleName) document.getElementById("g-platform").value = data.ConsoleName;
+          if (data.ConsoleName) {
+            const yr = data.Released ? " · " + String(data.Released).slice(0, 4) : "";
+            document.getElementById("g-platform").value = data.ConsoleName + yr;
+          }
           if (data.ImageIcon) {
             document.getElementById("g-cover").value = "https://retroachievements.org" + data.ImageIcon;
           }
-          showToast("Данные игры из RetroAchievements подтянуты");
-        } catch (err) {
-          showToast("Браузер заблокировал прямой запрос к RA API (CORS) — заполни поля вручную или добавь серверный прокси");
+          showToast("Данные игры из RetroAchievements загружены");
+        } catch (_err) {
+          showToast("Прямой запрос RA заблокирован CORS — заполни поля формы вручную");
         }
       });
 
       document.getElementById("btn-add-game").addEventListener("click", () => {
-        if (!state.currentUser || state.currentUser.role !== "creator") {
-          showToast("Только для аккаунта bestrigyn");
+        if (!isCreatorUser()) {
+          showToast("Добавлять игры может только bestrigyn");
           return;
         }
         const title = document.getElementById("g-title").value.trim();
@@ -1396,12 +1742,13 @@
           showToast("Введи название игры");
           return;
         }
-        const newGame = {
+
+        const game = {
           id: "g_" + Date.now(),
           title,
-          platform: document.getElementById("g-platform").value.trim() || "Retro",
-          date: document.getElementById("g-date").value.trim() || "—",
-          time: document.getElementById("g-time").value.trim() || "—",
+          platform: document.getElementById("g-platform").value.trim() || "RetroAchievements",
+          date: document.getElementById("g-date").value.trim() || new Date().toLocaleDateString("ru-RU"),
+          time: document.getElementById("g-time").value.trim() || "00:00",
           hardcore: document.getElementById("g-hardcore").value === "true",
           cover: document.getElementById("g-cover").value.trim(),
           fun: Number(document.getElementById("g-fun").value) || 0,
@@ -1410,15 +1757,17 @@
           diff: Number(document.getElementById("g-diff").value) || 0,
           hardAch: document.getElementById("g-hard-ach").value.split(",").map((s) => s.trim()).filter(Boolean),
           easyAch: document.getElementById("g-easy-ach").value.split(",").map((s) => s.trim()).filter(Boolean),
-          review: document.getElementById("g-review").value.trim() || "Отзыв не указан."
+          review: document.getElementById("g-review").value.trim() || "Отзыв не добавлен."
         };
-        state.games.unshift(newGame);
+
+        state.games.unshift(game);
         saveState();
-        renderAll();
-        showToast("Игра добавлена на витрину");
+        renderGames();
+        showToast("Игра опубликована на витрине");
       });
 
       renderAll();
+      handleTwitchOAuthCallback();
     })();
   </script>
 </body>
